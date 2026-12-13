@@ -558,3 +558,51 @@ body.server-banner-bottom-active {
 /* чат: индикатор связи */
 .cr-offline{display:none;background:rgba(239,68,68,.12);color:#fca5a5;font-size:12px;text-align:center;padding:5px}
 .cr-offline.on{display:block}
+
+/* ═══════════ БАНК v2: типы карт и упрощённая панель ═══════════ */
+.bk-card{overflow:hidden;gap:6px}
+.bk-card:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 48%,transparent 66%);transform:translateX(-120%);animation:bkSheen 5.5s ease-in-out infinite}
+.bk-card.tier-classic:before{display:none}
+@keyframes bkSheen{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.bk-card.tier-classic{background:linear-gradient(135deg,#0ea5e9,#1e3a8a 60%,#0b1220)}
+.bk-card.tier-gold{background:linear-gradient(135deg,#fde68a,#f59e0b 38%,#92400e 75%,#2a1a05);color:#2a1503;box-shadow:0 14px 40px rgba(245,158,11,.28)}
+.bk-card.tier-platinum{background:linear-gradient(135deg,#f8fafc,#94a3b8 38%,#475569 72%,#0f172a);color:#0b1220;box-shadow:0 14px 40px rgba(148,163,184,.3)}
+.bk-card.tier-gold .bk-card-num,.bk-card.tier-platinum .bk-card-num{text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.bk-card .bk-chip{width:40px;height:30px;margin:2px 0}
+.bk-tier-badge{font-weight:700;letter-spacing:3px;font-size:12px;padding:3px 10px;border-radius:20px;background:rgba(0,0,0,.28);color:#fff}
+.bk-card.tier-gold .bk-tier-badge{background:rgba(120,53,15,.85);color:#fde68a}
+.bk-card.tier-platinum .bk-tier-badge{background:rgba(15,23,42,.88);color:#e2e8f0}
+.bk-card-perks{font-size:12px;color:#94a3b8;text-align:right}
+/* выбор карты при заказе */
+.bk-tier-opt{display:flex;align-items:center;gap:14px;padding:12px 14px;border:2px solid rgba(255,255,255,.1);border-radius:16px;cursor:pointer;transition:.15s;background:rgba(255,255,255,.03)}
+.bk-tier-opt:hover{border-color:rgba(0,245,255,.4)}
+.bk-tier-opt.on{border-color:var(--cyan);background:rgba(0,245,255,.08)}
+.bk-tier-mini{width:56px;height:36px;border-radius:8px;background:linear-gradient(135deg,#0ea5e9,#1e3a8a)}
+.bk-tier-opt.tier-gold .bk-tier-mini{background:linear-gradient(135deg,#fde68a,#f59e0b 50%,#92400e)}
+.bk-tier-opt.tier-platinum .bk-tier-mini{background:linear-gradient(135deg,#f8fafc,#94a3b8 50%,#334155)}
+.bk-tier-i{flex:1;display:flex;flex-direction:column}.bk-tier-i b{color:#fff;font-size:16px}.bk-tier-i small{color:#94a3b8;font-size:12px}
+.bk-tier-p{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-size:14px;white-space:nowrap}
+.bk-tier-cfg{display:flex;gap:6px;align-items:center}.bk-tier-cfg b{width:70px;color:#fff;font-size:13px}.bk-tier-cfg input{min-width:0!important}
+/* упрощённая панель банка */
+.bk-tools{margin-top:14px}
+.bk-tools summary,.bk-sec summary{cursor:pointer;color:#cbd5e1;font-weight:700;padding:10px 4px;list-style:none}
+.bk-tools summary::-webkit-details-marker,.bk-sec summary::-webkit-details-marker{display:none}
+.bk-tools summary:before,.bk-sec summary:before{content:"▸";display:inline-block;margin-right:8px;color:var(--cyan);transition:.15s}
+.bk-tools[open] summary:before,.bk-sec[open] summary:before{transform:rotate(90deg)}
+.bk-tools-row{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:6px}
+.bk-sec{border-top:1px solid rgba(255,255,255,.07)}
+.bk-sec-b{padding:4px 2px 14px;color:#cbd5e1}
+.bk-manage .bk-cards{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+
+/* ═══════════ БАНК v3: договоры и автоплатежи ═══════════ */
+.bk-ct{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.bk-ct b{color:#fff}
+.bk-ct-doc{background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.18);border-radius:12px;padding:12px 14px;color:#cbd5e1;line-height:1.7}
+.bk-ct-doc b{color:#fff}
+.bk-autopay{background:rgba(0,245,255,.05);border:1px solid rgba(0,245,255,.2);border-radius:14px;padding:10px 14px;font-size:13px;color:#cbd5e1}
+.bk-autopay>b{display:block;color:var(--cyan);margin-bottom:6px;font-size:13px}
+.bk-ap{display:flex;justify-content:space-between;gap:10px;padding:3px 0;color:#94a3b8}
+.bk-ap span:last-child{font-family:'JetBrains Mono',monospace;font-size:12px;white-space:nowrap}
+.bk-sign-alert{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08);color:#fde68a}
+.bk-modal .bk-check{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;color:#cbd5e1}
+.bk-modal input[type=checkbox]{flex:none;min-width:0;width:18px;height:18px;padding:0;accent-color:var(--cyan)}
