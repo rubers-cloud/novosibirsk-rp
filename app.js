@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════
-//  NOVOSIBIRSK RP — app.js v4.1 (bugfix)
+//  NOVOSIBIRSK RP — app.js v5.0 (банк, правила с датой, права админа, чат v2)
 // ═══════════════════════════════════════════════
 
 const SUPABASE_URL = "https://aygqlldisjyeljgmwmec.supabase.co";
@@ -53,6 +53,7 @@ const NEWS_ALLOWED_FACTIONS = ["ГТРК"];
 function canPublishNews(u) {
     if (!u) return false;
     if (NEWS_ALLOWED_ROLES.includes(u.role)) return true;
+    if (u.role && ADMIN_STAFF_ROLES.includes(u.role)) return true; // вся администрация
     if (NEWS_ALLOWED_FACTIONS.includes(u.faction)) return true;
     return false;
 }
@@ -66,7 +67,7 @@ const ALL_FACTIONS = [
     'ФСБ','ФСО','СОБР','Патрульная Полиция (ДПС)',
     'Прокуратура','Адвокатура','Верховный Суд','ГТРК',
     'МЧС','Городская Больница','ХАРС',
-    'ОПГ','Мафия','Правительство'
+    'ОПГ','Мафия','Правительство','Банк'
 ];
 
 // Сроки действия документов и оплата за их оформление отменены по решению администрации.
@@ -1522,7 +1523,7 @@ window.loadUsersTable = async function() {
     const tbody = document.getElementById('users-table-body');
     if (!tbody) return;
     tbody.innerHTML = `<tr><td colspan="7" style="padding:20px;text-align:center;color:var(--text)">Загрузка...</td></tr>`;
-    const users = await db('users?order=username.asc');
+    const users = await db('users?select=id,username,discord_id,role,faction,banned,ban_reason,last_login&order=username.asc');
     if (!Array.isArray(users) || !users.length) {
         tbody.innerHTML = `<tr><td colspan="7" style="padding:20px;text-align:center;color:var(--text)">Нет пользователей</td></tr>`; return;
     }
@@ -1545,7 +1546,7 @@ window.loadUsersTable = async function() {
         <td style="padding:10px 14px" id="discord-check-${u.id}"><button onclick="checkUserInDiscord(${u.id})" style="background:rgba(0,245,255,0.08);border:1px solid rgba(0,245,255,0.25);color:var(--cyan);padding:4px 10px;border-radius:8px;cursor:pointer;font-size:11px">Проверить</button></td>
         <td style="padding:10px 14px"><select onchange="changeRole(${u.id},this.value)" style="${SEL}">${ADMIN_RANKS.map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${r}</option>`).join('')}</select></td>
         <td style="padding:10px 14px"><select onchange="changeFaction(${u.id},this.value)" style="${SEL}">${ALL_FACTIONS.map(f=>`<option value="${f==='—'?'':f}" ${(u.faction||'')===(f==='—'?'':f)?'selected':''}>${f}</option>`).join('')}</select></td>
-        <td style="padding:10px 14px"><button onclick="deleteUser(${u.id})" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#f87171;padding:5px 12px;border-radius:8px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600">Удалить</button></td>
+        <td style="padding:10px 14px;white-space:nowrap">${(() => { const can = viewerRank > targetRank || (window.currentUser && window.currentUser.role === 'Главный Владелец' && u.role !== 'Главный Владелец'); const B = "padding:5px 10px;border-radius:8px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;margin-right:4px;"; if (!can) return '<span style="font-size:12px;color:#334155">—</span>'; return `<button onclick="banUser(${u.id},${u.banned ? 'false' : 'true'})" style="${B}background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.35);color:#fbbf24">${u.banned ? '♻️ Разбан' : '🔨 Бан'}</button><button onclick="adminRenameUser(${u.id})" style="${B}background:rgba(14,165,233,0.1);border:1px solid rgba(14,165,233,0.35);color:#38bdf8">✏️ Ник</button><button onclick="deleteUser(${u.id})" style="${B}background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#f87171">Удалить</button>`; })()}${u.banned ? '<div style="font-size:11px;color:#f87171;margin-top:4px">⛔ Забанен' + (u.ban_reason ? ': ' + escHtml(u.ban_reason) : '') + '</div>' : ''}</td>
     </tr>`;
     }).join('');
 };
@@ -1605,6 +1606,44 @@ window.changeFaction = async function(id, faction) {
         if (window.currentUser && window.currentUser.id === id) { window.currentUser.faction = faction; localStorage.setItem('nrp_user', JSON.stringify(window.currentUser)); updateAuthZone(); }
         notify('Фракция обновлена');
     } catch (e) { notify('Не удалось обновить фракцию: ' + (e.message||'неизвестная ошибка'), false); }
+};
+
+window.banUser = async function(id, ban) {
+    const u = window._usersCache[id]; if (!u) return;
+    let reason = '';
+    if (ban) { reason = prompt('Причина бана игрока «' + u.username + '»:', '') ; if (reason === null) return; }
+    else if (!confirm('Разбанить «' + u.username + '»?')) return;
+    try { await callSiteApi('banUser', { id, ban, reason }); notify(ban ? 'Игрок забанен' : 'Игрок разбанен'); loadUsersTable(); }
+    catch (e) { notify('Не удалось: ' + (e.message||'ошибка'), false); }
+};
+
+window.adminRenameUser = async function(id) {
+    const u = window._usersCache[id]; if (!u) return;
+    const next = prompt('Новый ник для «' + u.username + '»:', u.username); if (!next || next.trim() === u.username) return;
+    try { await callSiteApi('renameUser', { current: u.username, next: next.trim() }); notify('Ник изменён'); loadUsersTable(); }
+    catch (e) { notify('Не удалось: ' + (e.message||'ошибка'), false); }
+};
+
+window.sendBroadcast = async function() {
+    if (!isAdmin(window.currentUser)) return notify('Нет доступа', false);
+    const username = document.getElementById('bc-user').value.trim();
+    const text = document.getElementById('bc-text').value.trim();
+    if (!text) return notify('Введите текст объявления', false);
+    if (!username && !confirm('Отправить объявление ВСЕМ игрокам?')) return;
+    try {
+        const r = await callSiteApi('broadcast', { username, text });
+        notify('Отправлено получателям: ' + r.count);
+        document.getElementById('bc-text').value = ''; document.getElementById('bc-user').value = '';
+    } catch (e) { notify('Не удалось: ' + (e.message||'ошибка'), false); }
+};
+
+window.showAdminLog = async function() {
+    const box = document.getElementById('admin-log-box'); if (!box) return;
+    box.style.display = 'block'; box.textContent = 'Загрузка…';
+    try {
+        const r = await callSiteApi('getLog', {});
+        box.innerHTML = r.log.length ? r.log.map(l => `<div style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)">${new Date(l.created_at).toLocaleString('ru-RU')} · <b style="color:#e2e8f0">${escHtml(l.actor)}</b> · ${escHtml(l.action)} → ${escHtml(l.target||'')} ${l.details ? '<span style="opacity:.6">' + escHtml(JSON.stringify(l.details)).slice(0,140) + '</span>' : ''}</div>`).join('') : 'Журнал пуст';
+    } catch (e) { box.textContent = 'Ошибка: ' + (e.message||''); }
 };
 
 window.deleteUser = async function(id) {
@@ -1906,7 +1945,7 @@ window.sendDiscordFixRequest = async function() {
     const username = uEl?.value.trim();
     const comment = mEl?.value.trim();
     if (!username) return notify('Введите ник игрока на сайте', false);
-    const users = await db(`users?username=eq.${encodeURIComponent(username)}`);
+    const users = await db(`users?select=id,username&username=eq.${encodeURIComponent(username)}`);
     if (!Array.isArray(users) || !users.length) return notify('Пользователь не найден', false);
     const text = `Администрация не может найти вас в Discord. Пожалуйста, проверьте и исправьте Discord Юзернейм.` + (comment ? ` Комментарий: ${comment}` : '');
     try {
@@ -1925,7 +1964,7 @@ window.sendRenameRequest = async function() {
     const username = uEl.value.trim();
     const text = tEl.value.trim() || 'Пожалуйста, смените ваш никнейм в соответствии с требованиями сервера.';
     if (!username) return notify('Введите никнейм игрока', false);
-    const users = await db(`users?username=eq.${encodeURIComponent(username)}`);
+    const users = await db(`users?select=id,username&username=eq.${encodeURIComponent(username)}`);
     if (!Array.isArray(users) || !users.length) return notify('Пользователь не найден', false);
     try {
         const res = await db('notifications', { method:'POST', body: JSON.stringify({ user_id: users[0].id, type:'rename_request', text, read:false }) });
@@ -2512,6 +2551,7 @@ async function loadRulesFromDB() {
         const cache = {};
         RULE_CATEGORIES.forEach(c => cache[c.key] = []);
         (Array.isArray(rows) ? rows : []).forEach(r => { (cache[r.category] = cache[r.category] || []).push(r); });
+        try { const m = await db('site_settings?key=eq.rules_meta&select=value'); window._rulesMeta = (m && m[0] && m[0].value) || null; } catch(e) { window._rulesMeta = null; }
         window._rulesCache = cache;
         window._rulesLoading = null;
         return cache;
@@ -2524,6 +2564,7 @@ function renderRuleCard(r, key, idx, total, isSearching) {
     const num = r.num ? `<span class="rule-card-num" style="--rule-c:${c.text};--rule-c-bg:${c.bg}">§${escHtml(r.num)}</span>` : '';
     const punishment = r.punishment ? `<div class="rule-card-punish" style="--rule-c:${c.text};--rule-c-bg:${c.bg}">⚠️ ${escHtml(r.punishment)}</div>` : '';
     const titleHtml = r.title ? `<div class="rule-card-title">${num}${escHtml(r.title)}</div>` : '';
+    const dateHtml = r.updated_at ? `<div class="rule-card-date">🕒 Изменено: ${fmtRuleDate(r.updated_at)}${r.updated_by ? ' · ' + escHtml(r.updated_by) : ''}</div>` : '';
     const bodyHtml  = r.body  ? `<div class="rule-card-body">${escHtml(r.body)}</div>` : '';
     let adminBtns = '';
     if (isAdmin(window.currentUser)) {
@@ -2536,7 +2577,7 @@ function renderRuleCard(r, key, idx, total, isSearching) {
         }
         adminBtns = `<div class="rule-card-admin-btns">${moveBtns}<button onclick="startEditRule(${r.id})" title="Изменить">✏️</button><button onclick="deleteRule(${r.id})" title="Удалить">🗑</button></div>`;
     }
-    return `<div class="rule-card" id="rule-card-${r.id}" style="--rule-c:${c.text}">${adminBtns}${titleHtml}${bodyHtml}${punishment}</div>`;
+    return `<div class="rule-card" id="rule-card-${r.id}" style="--rule-c:${c.text}">${adminBtns}${titleHtml}${bodyHtml}${punishment}${dateHtml}</div>`;
 }
 
 async function renderRuleSection(key, targetId) {
@@ -2554,8 +2595,41 @@ function paintRuleList(key, targetId, rules) {
     const q = (document.getElementById(`rules-${key}-search`)?.value || '').toLowerCase().trim();
     const sorted = rules.slice().sort((a, b) => (a.sort_order||0) - (b.sort_order||0));
     const filtered = q ? sorted.filter(r => (r.title||'').toLowerCase().includes(q) || (r.body||'').toLowerCase().includes(q)) : sorted;
-    el.innerHTML = filtered.length ? filtered.map((r, idx) => renderRuleCard(r, key, idx, filtered.length, !!q)).join('') : '<div class="rule-empty">Правил пока нет.</div>';
+    el.innerHTML = (filtered.length ? filtered.map((r, idx) => renderRuleCard(r, key, idx, filtered.length, !!q)).join('') : '<div class="rule-empty">Правил пока нет.</div>') + rulesUpdatedFooter(rules);
 }
+
+// Дата последнего изменения правил — внизу каждого раздела, видна всем
+function fmtRuleDate(iso) {
+    try { return new Date(iso).toLocaleString('ru-RU', { day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' }); } catch(e) { return ''; }
+}
+function rulesUpdatedFooter(rules) {
+    let at = window._rulesMeta && window._rulesMeta.at;
+    if (!at) { (rules || []).forEach(r => { if (r.updated_at && (!at || r.updated_at > at)) at = r.updated_at; }); }
+    if (!at) return '';
+    const m = window._rulesMeta || {};
+    return `<div class="rules-updated">🕒 Правила последний раз изменены: <b>${fmtRuleDate(at)}</b>${m.by ? ' · изменил(а) <b>' + escHtml(m.by) + '</b>' : ''}${m.what ? ' · ' + escHtml(m.what) : ''}</div>`;
+}
+
+// Уведомление ВСЕМ посетителям, что правила изменились (пока не нажмут «Читать» / ✕)
+async function checkRulesChanged() {
+    try {
+        const m = await db('site_settings?key=eq.rules_meta&select=value');
+        const meta = m && m[0] && m[0].value; if (!meta || !meta.at) return;
+        window._rulesMeta = meta;
+        const seen = localStorage.getItem('nrp_rules_seen');
+        const dot = document.getElementById('nav-rules');
+        if (seen && seen >= meta.at) { document.getElementById('rules-notice')?.remove(); return; }
+        if (document.getElementById('rules-notice')) return;
+        const el = document.createElement('div'); el.id = 'rules-notice';
+        el.innerHTML = `<span style="font-size:22px">📜</span><div style="flex:1"><b>Правила сервера были изменены</b><br><span style="opacity:.75;font-size:12px">${fmtRuleDate(meta.at)}${meta.what ? ' · ' + escHtml(meta.what) : ''}</span></div><button>Читать</button><button class="rn-x" title="Закрыть">✕</button>`;
+        const done = () => { localStorage.setItem('nrp_rules_seen', meta.at); el.remove(); };
+        el.querySelector('button').onclick = () => { done(); navigateTo('rules'); };
+        el.querySelector('.rn-x').onclick = done;
+        document.body.appendChild(el);
+    } catch(e) { /* таблицы/строки ещё нет — молчим */ }
+}
+document.addEventListener('DOMContentLoaded', () => { setTimeout(checkRulesChanged, 1500); setInterval(checkRulesChanged, 60000); });
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#nav-rules, #mnav-rules') && window._rulesMeta) { localStorage.setItem('nrp_rules_seen', window._rulesMeta.at); document.getElementById('rules-notice')?.remove(); } });
 
 window.filterRuleSection = function(key) {
     const cache = window._rulesCache || {};
@@ -2580,10 +2654,7 @@ window.moveRule = async function(key, id, direction) {
     // применяем сразу на экране, не дожидаясь ответа сервера
     paintRuleList(key, `rules-${key}-list`, list);
     try {
-        await Promise.all([
-            db(`rules?id=eq.${a.id}`, { method:'PATCH', body: JSON.stringify({ sort_order: a.sort_order }) }),
-            db(`rules?id=eq.${b.id}`, { method:'PATCH', body: JSON.stringify({ sort_order: b.sort_order }) })
-        ]);
+        await callSiteApi('moveRule', { a: { id: a.id, sort_order: a.sort_order }, b: { id: b.id, sort_order: b.sort_order } });
     } catch(e) { console.error('moveRule error', e); notify('Не удалось сохранить порядок правил: ' + (e.message||e), false); }
 };
 
@@ -2624,16 +2695,15 @@ window.saveRuleForm = async function(key) {
     if (!title) return notify('Введите название правила', false);
     try {
         if (editId) {
-            await db(`rules?id=eq.${editId}`, { method:'PATCH', body: JSON.stringify({ num: num||null, title, body, punishment, color }) });
-            notify('Правило обновлено');
+            await callSiteApi('saveRule', { id: editId, category: key, num, title, body, punishment, color });
+            notify('Правило обновлено — всем придёт уведомление об изменении');
         } else {
-            const cache = window._rulesCache || {};
-            const sort_order = (cache[key] || []).length;
-            await db('rules', { method:'POST', body: JSON.stringify({ category:key, num: num||null, title, body, punishment, color, sort_order }) });
-            notify('Правило добавлено');
+            await callSiteApi('saveRule', { category: key, num, title, body, punishment, color });
+            notify('Правило добавлено — всем придёт уведомление об изменении');
         }
     } catch(e) { console.error(e); notify('Не удалось сохранить правило: ' + (e.message||'неизвестная ошибка'), false); return; }
     window._rulesCache = null; // сброс кэша — перечитаем актуальные данные
+    localStorage.setItem('nrp_rules_seen', new Date(Date.now() + 5000).toISOString()); // автору уведомление не показываем
     cancelEditRule(key);
     await renderRuleSection(key, `rules-${key}-list`);
 };
@@ -2668,8 +2738,9 @@ window.deleteRule = async function(id) {
     if (!isAdmin(window.currentUser)) return notify('Нет доступа', false);
     if (!confirm('Удалить это правило?')) return;
     try {
-        await db(`rules?id=eq.${id}`, { method:'DELETE' });
+        await callSiteApi('deleteRule', { id });
         notify('Правило удалено');
+        localStorage.setItem('nrp_rules_seen', new Date(Date.now() + 5000).toISOString());
     } catch(e) { notify('Не удалось удалить: ' + (e.message||'неизвестная ошибка'), false); return; }
     window._rulesCache = null;
     const activeSection = document.querySelector('.rules-section:not([style*="display: none"])');
