@@ -62,6 +62,8 @@
     var val = function (id) { var e = $(id); return e ? e.value.trim() : ''; };
 
     // ── рендер: карта и шапка ──────────────────────────────────────────────
+    var BANKS = { sber: 'СБЕРБАНК', tbank: 'Т-БАНК', alfa: 'АЛЬФА-БАНК' };
+    var BANK_LOGO = { sber: '✓', tbank: 'Т', alfa: 'А' };
     var TIER = { classic: ['CLASSIC', '', 'Classic'], gold: ['GOLD', '★ ', 'Gold'], platinum: ['PLATINUM', '◆ ', 'Platinum'] };
     function tierCfg(t) { var ct = (S && S.config && S.config.card_tiers) || (staffView && staffView.config && staffView.config.card_tiers) || {}; return ct[t] || {}; }
     function perks(t) {
@@ -73,8 +75,8 @@
         var btns = staff
             ? '<button class="bk-mini" data-act="s-card" data-op="' + (blocked ? 'unblock' : 'block') + '" data-id="' + c.id + '">' + (blocked ? '🔓 Разблокировать' : '🔒 Заблокировать') + '</button><button class="bk-mini red" data-act="s-card" data-op="delete" data-id="' + c.id + '">🗑 Удалить</button>'
             : '<button class="bk-mini" data-act="card-toggle" data-id="' + c.id + '">' + (blocked ? '🔓 Разблокировать' : '🔒 Заблокировать') + '</button>';
-        return '<div class="bk-card-wrap"><div class="bk-card tier-' + esc(c.tier) + (blocked ? ' blocked' : '') + '">' +
-            '<div class="bk-card-top"><span>NOVOSIBIRSK BANK</span><span class="bk-tier-badge">' + t[1] + t[0] + '</span></div>' +
+        return '<div class="bk-card-wrap"><div class="bk-card bank-' + esc(c.bank || 'sber') + ' tier-' + esc(c.tier) + (blocked ? ' blocked' : '') + '">' +
+            '<div class="bk-card-top"><div class="bk-brand"><i class="bk-logo">' + (BANK_LOGO[c.bank] || '✓') + '</i><span><b>' + (BANKS[c.bank] || BANKS.sber) + '</b><small>Новосибирск Банк</small></span></div><span class="bk-tier-badge">' + t[1] + t[0] + '</span></div>' +
             '<div class="bk-chip"></div>' +
             '<div class="bk-card-num">' + cardNum(c.number) + '</div>' +
             '<div class="bk-card-bot"><span>' + esc(String(owner || '').toUpperCase()) + '</span><span>•••• ' + esc(String(c.number).slice(-4)) + '</span></div>' +
@@ -121,7 +123,8 @@
             else act = '<button class="bk-mini go" data-act="buy" data-id="' + p.id + '" data-title="' + esc(p.title) + '" data-price="' + p.price + '">Купить</button>';
             return '<div class="bk-prop"><div class="bk-prop-e">' + esc(p.emoji) + '</div><div class="bk-prop-b"><b>' + esc(p.title) + '</b><small>' + esc(p.description) + '</small></div><div class="bk-prop-a"><span>' + fmt(p.price) + '</span>' + act + '</div></div>';
         }).join('') || '<div class="bk-empty">Сейчас нет объектов в продаже</div>';
-        return '<h4 class="bk-h">Моё имущество</h4>' + mine + '<h4 class="bk-h">В продаже</h4>' + list;
+        if (!staff) return '<h4 class="bk-h">Моё имущество</h4>' + mine + '<div class="bk-note">Хотите приобрести дом — оставьте заявку в Портале → «Дома». Свой дом можно сдать в аренду во вкладке «Договоры».</div>';
+        return '<h4 class="bk-h">Имущество игрока</h4>' + mine + '<h4 class="bk-h">Каталог объектов</h4>' + list;
     }
 
     // ── договоры аренды и счета за дом ─────────────────────────────────────
@@ -284,11 +287,13 @@
                 var c = ct[k] || {}; var price = Number(c.price) > 0 ? fmt(c.price) : 'Бесплатно';
                 return '<div class="bk-tier-opt tier-' + k + '" data-tier="' + k + '"><div class="bk-tier-mini"></div><div class="bk-tier-i"><b>' + TIER[k][2] + '</b><small>' + perks(k) + '</small></div><span class="bk-tier-p">' + price + '</span></div>';
             }).join('');
-            modal('💳 Заказать карту', '<div class="bk-note">У вас ' + S.cards.length + ' из 3 карт. Стоимость спишется с вашего счёта.</div>' + tierHtml,
+            var bankHtml = '<label>Банк</label><div class="bk-bank-pick">' + ['sber', 'tbank', 'alfa'].map(function (k, i) { return '<div class="bk-bank-opt bank-' + k + (i === 0 ? ' on' : '') + '" data-bank="' + k + '"><i class="bk-logo">' + BANK_LOGO[k] + '</i><b>' + BANKS[k] + '</b></div>'; }).join('') + '</div><label>Тип карты</label>';
+            modal('💳 Заказать карту', '<div class="bk-note">У вас ' + S.cards.length + ' из 3 карт. Стоимость выпуска спишется с вашего счёта.</div>' + bankHtml + tierHtml,
                 async function () {
                     var sel = document.querySelector('.bk-tier-opt.on'); if (!sel) { toast('Выберите тип карты', false); return false; }
-                    var r = await run(function () { return api('cardBuy', { tier: sel.dataset.tier }); }, 'Карта выпущена'); if (!r) return false; await after();
+                    var r = await run(function () { return api('cardBuy', { tier: sel.dataset.tier, bank: (document.querySelector('.bk-bank-opt.on') || { dataset: {} }).dataset.bank || 'sber' }); }, 'Карта выпущена'); if (!r) return false; await after();
                 }, 'Заказать');
+            document.querySelectorAll('.bk-bank-opt').forEach(function (el) { el.onclick = function () { document.querySelectorAll('.bk-bank-opt').forEach(function (x) { x.classList.remove('on'); }); el.classList.add('on'); }; });
             document.querySelectorAll('.bk-tier-opt').forEach(function (el) { el.onclick = function () { document.querySelectorAll('.bk-tier-opt').forEach(function (x) { x.classList.remove('on'); }); el.classList.add('on'); }; });
         }
 
@@ -319,8 +324,8 @@
             else run(function () { return api('staffCard', { cardId: id, op: op }); }, 'Готово').then(after);
         }
         else if (act === 's-issue') {
-            modal('💳 Выпустить карту', '<label>Тип</label><select id="bk-f-tier"><option value="classic">Classic</option><option value="gold">Gold</option><option value="platinum">Platinum</option></select>',
-                async function () { var r = await run(function () { return api('staffCardIssue', { userId: staffView.user.id, tier: val('bk-f-tier') }); }, 'Карта выпущена'); if (!r) return false; await after(); }, 'Выпустить');
+            modal('💳 Выпустить карту', '<label>Банк</label><select id="bk-f-bank"><option value="sber">Сбербанк</option><option value="tbank">Т-Банк</option><option value="alfa">Альфа-Банк</option></select><label>Тип</label><select id="bk-f-tier"><option value="classic">Classic</option><option value="gold">Gold</option><option value="platinum">Platinum</option></select>',
+                async function () { var r = await run(function () { return api('staffCardIssue', { userId: staffView.user.id, tier: val('bk-f-tier'), bank: val('bk-f-bank') }); }, 'Карта выпущена'); if (!r) return false; await after(); }, 'Выпустить');
         }
         else if (act === 's-salary') {
             modal('💼 Зарплата игрока', '<div class="bk-note">Пусто — зарплата считается автоматически по фракции.</div><label>Сумма за период, €</label><input id="bk-f-amt" type="number" min="0" step="0.01" placeholder="авто">',
