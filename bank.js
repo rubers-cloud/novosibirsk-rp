@@ -20,7 +20,7 @@
     var KIND = {
         transfer_in: ['📥', 'Перевод'], transfer_out: ['📤', 'Перевод'], salary: ['💼', 'Зарплата'], loan: ['💳', 'Кредит'],
         loan_payment: ['🧾', 'Платёж по кредиту'], purchase: ['🏠', 'Покупка'], sale: ['🏷️', 'Продажа'],
-        admin_add: ['➕', 'Начисление банка'], admin_remove: ['➖', 'Списание банка'], bonus: ['🎁', 'Бонус']
+        card_fee: ['💳', 'Выпуск карты'], contract_out: ['🏠', 'Договор / аренда'], contract_in: ['🏠', 'Доход по договору'], admin_add: ['➕', 'Начисление банка'], admin_remove: ['➖', 'Списание банка'], bonus: ['🎁', 'Бонус']
     };
 
     // ── запросы ────────────────────────────────────────────────────────────
@@ -62,17 +62,24 @@
     var val = function (id) { var e = $(id); return e ? e.value.trim() : ''; };
 
     // ── рендер: карта и шапка ──────────────────────────────────────────────
+    var TIER = { classic: ['CLASSIC', '', 'Classic'], gold: ['GOLD', '★ ', 'Gold'], platinum: ['PLATINUM', '◆ ', 'Platinum'] };
+    function tierCfg(t) { var ct = (S && S.config && S.config.card_tiers) || (staffView && staffView.config && staffView.config.card_tiers) || {}; return ct[t] || {}; }
+    function perks(t) {
+        var c = tierCfg(t);
+        return 'Лимит перевода ' + fmt(c.transfer_limit || 0) + (Number(c.salary_bonus) > 0 ? ' · +' + c.salary_bonus + '% к зарплате' : '');
+    }
     function cardHtml(c, owner, staff) {
-        var blocked = c.status === 'blocked';
+        var blocked = c.status === 'blocked', t = TIER[c.tier] || TIER.classic;
         var btns = staff
-            ? '<button class="bk-mini" data-act="s-card" data-op="' + (blocked ? 'unblock' : 'block') + '" data-id="' + c.id + '">' + (blocked ? '🔓 Разблокировать' : '🔒 Заблокировать') + '</button><button class="bk-mini red" data-act="s-card" data-op="delete" data-id="' + c.id + '">🗑</button>'
+            ? '<button class="bk-mini" data-act="s-card" data-op="' + (blocked ? 'unblock' : 'block') + '" data-id="' + c.id + '">' + (blocked ? '🔓 Разблокировать' : '🔒 Заблокировать') + '</button><button class="bk-mini red" data-act="s-card" data-op="delete" data-id="' + c.id + '">🗑 Удалить</button>'
             : '<button class="bk-mini" data-act="card-toggle" data-id="' + c.id + '">' + (blocked ? '🔓 Разблокировать' : '🔒 Заблокировать') + '</button>';
         return '<div class="bk-card-wrap"><div class="bk-card tier-' + esc(c.tier) + (blocked ? ' blocked' : '') + '">' +
-            '<div class="bk-card-top"><span>NOVOSIBIRSK BANK</span><span class="bk-chip"></span></div>' +
+            '<div class="bk-card-top"><span>NOVOSIBIRSK BANK</span><span class="bk-tier-badge">' + t[1] + t[0] + '</span></div>' +
+            '<div class="bk-chip"></div>' +
             '<div class="bk-card-num">' + cardNum(c.number) + '</div>' +
-            '<div class="bk-card-bot"><span>' + esc(String(owner || '').toUpperCase()) + '</span><span>' + esc(c.tier.toUpperCase()) + '</span></div>' +
+            '<div class="bk-card-bot"><span>' + esc(String(owner || '').toUpperCase()) + '</span><span>•••• ' + esc(String(c.number).slice(-4)) + '</span></div>' +
             (blocked ? '<div class="bk-card-lock">🔒 ЗАБЛОКИРОВАНА' + (c.blocked_by === 'staff' ? ' БАНКОМ' : '') + '</div>' : '') +
-            '</div><div class="bk-card-btns">' + btns + '</div></div>';
+            '</div><div class="bk-card-perks">' + perks(c.tier) + '</div><div class="bk-card-btns">' + btns + '</div></div>';
     }
 
     function loansHtml(s, staff) {
@@ -105,7 +112,7 @@
         var sell = s.config.sell_back_percent;
         var mine = s.owned.length ? s.owned.map(function (p) {
             var act = staff ? '<button class="bk-mini" data-act="s-prop" data-op="revoke" data-id="' + p.id + '">Забрать</button>'
-                : '<button class="bk-mini" data-act="sell" data-id="' + p.id + '" data-price="' + p.price + '">Продать за ' + fmt(p.price * sell / 100) + '</button>';
+                : '<button class="bk-mini" data-act="sell" data-id="' + p.id + '" data-price="' + p.price + '">Продать за ' + fmt(p.price * sell / 100) + '</button><button class="bk-mini go" data-act="contract-new" data-prop="' + p.id + '">📑 Сдать в аренду</button>';
             return '<div class="bk-prop owned"><div class="bk-prop-e">' + esc(p.emoji) + '</div><div class="bk-prop-b"><b>' + esc(p.title) + '</b><small>' + esc(p.description) + '</small></div><div class="bk-prop-a"><span>' + fmt(p.price) + '</span>' + act + '</div></div>';
         }).join('') : '<div class="bk-empty">У вас пока нет недвижимости</div>';
         var list = (s.listings || []).filter(function (p) { return staff ? true : !p.owner_id; }).map(function (p) {
@@ -117,22 +124,53 @@
         return '<h4 class="bk-h">Моё имущество</h4>' + mine + '<h4 class="bk-h">В продаже</h4>' + list;
     }
 
+    // ── договоры аренды и счета за дом ─────────────────────────────────────
+    function ctStatus(st) { return { pending: ['Ждёт подписи', 'mute'], active: ['Действует', 'ok'], declined: ['Отклонён', 'mute'], cancelled: ['Расторгнут', 'mute'], terminated: ['Расторгнут за долги', 'bad'] }[st] || [st, 'mute']; }
+    function pendingSign(s) { return (s.contracts || []).filter(function (c) { return c.status === 'pending' && c.signer_id === s.user.id; }); }
+    function autopayHtml(s) {
+        var act = (s.contracts || []).filter(function (c) { return c.status === 'active' && c.payer_id === s.user.id; });
+        if (!act.length) return '';
+        return '<div class="bk-autopay"><b>🔁 Автоплатежи с вашей карты</b>' + act.map(function (c) {
+            return '<div class="bk-ap"><span>' + (c.kind === 'bill' ? '🧾' : '🏠') + ' ' + esc(c.title) + '</span><span>' + fmt(c.amount) + ' · ' + dt(c.next_due_at) + '</span></div>';
+        }).join('') + '</div>';
+    }
+    function contractsHtml(s, staff) {
+        var me = s.user.id, list = s.contracts || [];
+        var head = staff ? '' : '<div class="bk-note">Аренда или счёт за дом: одна сторона предлагает договор, другая <b>подписывает</b> его — и деньги дальше списываются с карты сами. Первый платёж проходит в момент подписания.</div>' +
+            '<div class="bk-actions wrap"><button class="bk-btn go" data-act="contract-new">➕ Новый договор</button>' + (S && S.gov ? '<button class="bk-btn ghost" data-act="contract-gov">🏛️ Выставить счёт игроку</button>' : '') + '</div>';
+        if (!list.length) return head + '<div class="bk-empty">Договоров пока нет</div>';
+        return head + list.map(function (c) {
+            var st = ctStatus(c.status), days = Math.round(c.interval_hours / 24 * 10) / 10, acts = '';
+            var role = staff ? '' : (c.payer_id === me ? '<span class="bk-tag mute">Вы платите</span>' : (c.payee_id === me ? '<span class="bk-tag ok">Вам платят</span>' : ''));
+            if (staff) { if (c.status === 'pending' || c.status === 'active') acts = '<button class="bk-mini red" data-act="s-ct-cancel" data-id="' + c.id + '">Расторгнуть</button>'; }
+            else if (c.status === 'pending' && c.signer_id === me) acts = '<button class="bk-mini go" data-act="ct-sign" data-id="' + c.id + '">✍️ Подписать</button><button class="bk-mini red" data-act="ct-decline" data-id="' + c.id + '">Отклонить</button>';
+            else if (c.status === 'pending' && c.created_by === me) acts = '<button class="bk-mini" data-act="ct-decline" data-id="' + c.id + '">Отозвать</button>';
+            else if (c.status === 'active' && !c.mandatory) acts = '<button class="bk-mini red" data-act="ct-cancel" data-id="' + c.id + '">Расторгнуть</button>';
+            return '<div class="bk-ct"><div class="bk-row"><b>' + (c.kind === 'bill' ? '🧾' : '🏠') + ' ' + esc(c.title) + '</b><span>' + role + ' <span class="bk-tag ' + st[1] + '">' + st[0] + '</span>' + (c.mandatory ? ' <span class="bk-tag bad">Обязательный</span>' : '') + '</span></div>' +
+                '<div class="bk-row sm"><span>' + esc(c.payer) + ' → ' + esc(c.payee || 'Государство') + (c.property ? ' · ' + esc(c.property.emoji + ' ' + c.property.title) : '') + '</span><span><b>' + fmt(c.amount) + '</b> раз в ' + days + ' дн.</span></div>' +
+                '<div class="bk-row sm"><span>' + (c.status === 'active' ? 'Следующий платёж: ' + dt(c.next_due_at) : (c.status === 'pending' ? 'Предложен: ' + dt(c.created_at) : 'Подписан: ' + dt(c.signed_at))) + (c.missed ? ' · пропусков: ' + c.missed : '') + '</span><span>Оплачено всего: ' + fmt(c.paid_total) + '</span></div>' +
+                (acts ? '<div class="bk-row" style="justify-content:flex-end;gap:6px;margin-top:6px">' + acts + '</div>' : '') + '</div>';
+        }).join('');
+    }
+
     // ── рендер: вкладка игрока ─────────────────────────────────────────────
     function renderMe() {
         var s = S, a = s.account, frozen = a.status === 'frozen';
         var debt = s.loans.filter(function (l) { return l.status === 'active' || l.status === 'defaulted'; }).reduce(function (t, l) { return t + Number(l.remaining); }, 0);
-        var tabs = [['history', '📄 История'], ['loans', '💳 Кредиты'], ['props', '🏠 Недвижимость'], ['discord', '🤖 Discord']];
+        var toSign = pendingSign(s);
+        var tabs = [['history', '📄 История'], ['loans', '💳 Кредиты'], ['props', '🏠 Недвижимость'], ['contracts', '📑 Договоры' + (toSign.length ? ' (' + toSign.length + ')' : '')], ['discord', '🤖 Discord']];
         var body = panel === 'history' ? historyHtml(s) : panel === 'loans' ? ('<div class="bk-note">Ставка ' + s.config.loan_rate + '% · до ' + fmt(s.config.loan_max) + ' · не более ' + s.config.loan_max_active + ' активных. Деньги приходят мгновенно, платежи списываются автоматически раз в ' + (s.config.loan_interval_hours === 24 ? 'сутки' : s.config.loan_interval_hours + ' ч') + '.</div>' + loansHtml(s, false)) :
-            panel === 'props' ? propsHtml(s, false) :
+            panel === 'props' ? propsHtml(s, false) : panel === 'contracts' ? contractsHtml(s, false) :
             '<div class="bk-discord"><div class="bk-d-ico">🤖</div><div><b>Discord подключён автоматически</b><p>Ваш Discord-юзернейм: <code>' + esc(s.discord.username) + '</code> — он ставится при регистрации, вводить ничего не нужно.</p>' +
             '<p>В Discord-сервере доступны команды бота: <code>/balance</code> — баланс, <code>/statement</code> — операции, <code>/loans</code> — кредиты, <code>/transfer</code> — перевод. Баланс там тот же, что и на сайте.</p></div></div>';
         $('bank-me').innerHTML =
+            (toSign.length ? '<div class="bk-note bk-sign-alert">📑 Договоров на вашу подпись: <b>' + toSign.length + '</b> <button class="bk-mini go" data-act="panel" data-p="contracts">Открыть</button></div>' : '') +
             (frozen ? '<div class="bk-alert">🔒 Ваш счёт заблокирован банком' + (a.frozen_reason ? ': ' + esc(a.frozen_reason) : '') + '. Операции недоступны.</div>' : '') +
             '<div class="bk-hero"><div class="bk-balance"><span class="bk-lbl">Баланс</span><div class="bk-amount">' + fmt(a.balance) + '</div>' +
             '<div class="bk-sub"><span>Счёт <code>' + esc(a.iban) + '</code></span><button class="bk-mini" data-act="copy" data-v="' + esc(a.iban) + '">копировать</button></div>' +
             '<div class="bk-stats"><div><small>Долг</small><b>' + fmt(debt) + '</b></div><div><small>Зарплата</small><b>' + fmt(s.salary.amount) + '</b></div><div><small>Следующая выплата</small><b>' + dt(s.salary.next) + '</b></div></div>' +
-            '<div class="bk-actions"><button class="bk-btn" data-act="transfer">💸 Перевод</button><button class="bk-btn" data-act="loan">💳 Взять кредит</button><button class="bk-btn ghost" data-act="card-new">➕ Новая карта</button></div></div>' +
-            '<div class="bk-cards">' + s.cards.map(function (c) { return cardHtml(c, s.user.username, false); }).join('') + '</div></div>' +
+            '<div class="bk-actions"><button class="bk-btn" data-act="transfer">💸 Перевод</button><button class="bk-btn" data-act="loan">💳 Взять кредит</button><button class="bk-btn ghost" data-act="card-buy">💳 Заказать карту</button></div></div>' +
+            '<div class="bk-cards">' + s.cards.map(function (c) { return cardHtml(c, s.user.username, false); }).join('') + autopayHtml(s) + '</div></div>' +
             '<div class="bk-tabs">' + tabs.map(function (t) { return '<button class="' + (panel === t[0] ? 'on' : '') + '" data-act="panel" data-p="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
             '<div class="bk-panel">' + body + '</div>';
     }
@@ -140,31 +178,39 @@
     // ── рендер: панель банка (для сотрудников) ─────────────────────────────
     function renderStaffShell() {
         if (!S || !S.staff) { $('bank-staff').innerHTML = ''; return; }
-        $('bank-staff').innerHTML = '<div class="bk-staff"><div class="bk-staff-h"><span>🛡️ Панель банка</span><small>для сотрудников банка и администрации</small></div>' +
-            '<div class="bk-search"><input id="bk-q" placeholder="🔍 Ник игрока…" autocomplete="off"><button class="bk-btn ghost" data-act="s-feed">📜 Все операции</button>' + (S.admin ? '<button class="bk-btn ghost" data-act="s-config">⚙️ Настройки банка</button>' : '') + '<button class="bk-btn ghost" data-act="s-newprop">🏗️ Новый объект</button></div>' +
-            '<div id="bk-results"></div><div id="bk-manage"></div></div>';
-        var t; $('bk-q').addEventListener('input', function () {
-            clearTimeout(t); var q = this.value.trim();
-            if (!q) { $('bk-results').innerHTML = ''; return; }
-            t = setTimeout(async function () {
-                var d = await run(function () { return api('staffSearch', { q: q }); }); if (!d) return;
-                $('bk-results').innerHTML = d.users.map(function (u) {
-                    return '<div class="bk-user" data-act="s-open" data-id="' + u.id + '"><b>' + esc(u.username) + '</b><small>' + esc(u.faction || u.role || '') + '</small><span>' + (u.account ? fmt(u.account.balance) + (u.account.status === 'frozen' ? ' 🔒' : '') : 'нет счёта') + '</span></div>';
-                }).join('') || '<div class="bk-empty">Не найдено</div>';
-            }, 250);
-        });
+        $('bank-staff').innerHTML = '<div class="bk-staff"><div class="bk-staff-h"><span>🛡️ Панель банка</span><small>найдите игрока — и управляйте его счётом</small></div>' +
+            '<div class="bk-search"><input id="bk-q" placeholder="🔍 Ник игрока (или нажмите, чтобы увидеть список)" autocomplete="off"></div>' +
+            '<div id="bk-results"></div><div id="bk-manage"></div>' +
+            '<details class="bk-tools"><summary>🧰 Инструменты банка</summary><div class="bk-tools-row">' +
+            '<button class="bk-btn ghost" data-act="s-feed">📜 Все операции</button>' +
+            '<button class="bk-btn ghost" data-act="s-newprop">🏗️ Добавить недвижимость</button>' +
+            (S.admin ? '<button class="bk-btn ghost" data-act="s-config">⚙️ Цены и настройки</button>' : '') + '</div></details></div>';
+        var doSearch = async function (q) {
+            var d = await run(function () { return api('staffSearch', { q: q }); }); if (!d) return;
+            $('bk-results').innerHTML = d.users.map(function (u) {
+                return '<div class="bk-user" data-act="s-open" data-id="' + u.id + '"><b>' + esc(u.username) + '</b><small>' + esc(u.faction || u.role || '') + '</small><span>' + (u.account ? fmt(u.account.balance) + (u.account.status === 'frozen' ? ' 🔒' : '') : 'нет счёта') + '</span></div>';
+            }).join('') || '<div class="bk-empty">Не найдено</div>';
+        };
+        var t;
+        $('bk-q').addEventListener('input', function () { clearTimeout(t); var q = this.value.trim(); t = setTimeout(function () { doSearch(q); }, 250); });
+        $('bk-q').addEventListener('focus', function () { if (!this.value.trim() && !$('bk-results').innerHTML) doSearch(''); });
     }
 
     function renderManage() {
-        var s = staffView, el = $('bank-staff') && $('bk-manage'); if (!el || !s) return;
+        var s = staffView; if (!s || !$('bk-manage')) return;
+        var openSecs = {}; document.querySelectorAll('#bk-manage details[data-k][open]').forEach(function (d) { openSecs[d.dataset.k] = 1; });
         var a = s.account, frozen = a.status === 'frozen';
-        $('bk-manage').innerHTML = '<div class="bk-manage"><div class="bk-row"><h3>' + esc(s.user.username) + ' <small>' + esc(s.user.faction || s.user.role) + ' · Discord: ' + esc(s.discord.username) + '</small></h3><button class="bk-x" data-act="s-close">✕</button></div>' +
-            '<div class="bk-balance mini"><div class="bk-amount">' + fmt(a.balance) + '</div><span class="bk-tag ' + (frozen ? 'bad' : 'ok') + '">' + (frozen ? 'Заблокирован' : 'Активен') + '</span><code>' + esc(a.iban) + '</code></div>' +
+        var sec = function (k, title, body, dflt) { return '<details class="bk-sec" data-k="' + k + '"' + ((openSecs[k] || (dflt && !Object.keys(openSecs).length)) ? ' open' : '') + '><summary>' + title + '</summary><div class="bk-sec-b">' + body + '</div></details>'; };
+        $('bk-manage').innerHTML = '<div class="bk-manage"><div class="bk-row"><h3>' + esc(s.user.username) + ' <small>' + esc(s.user.faction || s.user.role) + ' · Discord: ' + esc(s.discord.username) + '</small></h3><button class="bk-x" data-act="s-close" title="Закрыть">✕</button></div>' +
+            '<div class="bk-balance mini"><div class="bk-amount">' + fmt(a.balance) + '</div><span class="bk-tag ' + (frozen ? 'bad' : 'ok') + '">' + (frozen ? 'Заблокирован' : 'Активен') + '</span></div>' +
             '<div class="bk-actions wrap"><button class="bk-btn go" data-act="s-add">➕ Начислить</button><button class="bk-btn red" data-act="s-remove">➖ Списать</button>' +
-            '<button class="bk-btn ghost" data-act="s-freeze" data-f="' + (frozen ? 0 : 1) + '">' + (frozen ? '🔓 Разблокировать счёт' : '🔒 Заблокировать счёт') + '</button>' +
-            '<button class="bk-btn ghost" data-act="s-salary">💼 Зарплата: ' + (s.salary.custom ? fmt(s.salary.amount) : 'авто ' + fmt(s.salary.amount)) + '</button><button class="bk-btn ghost" data-act="s-issue">💳 Выпустить карту</button></div>' +
-            '<div class="bk-cards">' + s.cards.map(function (c) { return cardHtml(c, s.user.username, true); }).join('') + '</div>' +
-            '<h4 class="bk-h">Кредиты</h4>' + loansHtml(s, true) + '<h4 class="bk-h">Недвижимость</h4>' + propsHtml(s, true) + '<h4 class="bk-h">Операции</h4>' + historyHtml(s) + '</div>';
+            '<button class="bk-btn ghost" data-act="s-freeze" data-f="' + (frozen ? 0 : 1) + '">' + (frozen ? '🔓 Разблокировать счёт' : '🔒 Заблокировать счёт') + '</button></div>' +
+            sec('cards', '💳 Карты (' + s.cards.length + ')', '<div class="bk-cards">' + s.cards.map(function (c) { return cardHtml(c, s.user.username, true); }).join('') + '</div><div class="bk-actions" style="margin-top:10px"><button class="bk-btn ghost" data-act="s-issue">➕ Выдать карту бесплатно</button></div>', true) +
+            sec('salary', '💼 Зарплата', '<p style="margin-bottom:10px">Сейчас: <b>' + (s.salary.custom ? fmt(s.salary.amount) + ' (задана вручную)' : fmt(s.salary.amount) + ' (автоматически)') + '</b></p><button class="bk-btn ghost" data-act="s-salary">Изменить</button>') +
+            sec('loans', '🧾 Кредиты', loansHtml(s, true)) +
+            sec('props', '🏠 Недвижимость', propsHtml(s, true)) +
+            sec('ct', '📑 Договоры и счета (' + (s.contracts || []).length + ')', '<div class="bk-actions wrap"><button class="bk-btn ghost" data-act="contract-gov">🏛️ Выставить счёт этому игроку</button></div>' + contractsHtml(s, true)) +
+            sec('hist', '📄 Операции', historyHtml(s)) + '</div>';
     }
 
     async function openStaff(id) {
@@ -233,7 +279,25 @@
             run(function () { return api('sell', { propertyId: id }); }, 'Объект продан').then(after);
         }
         else if (act === 'card-toggle') { run(function () { return api('cardToggle', { cardId: id }); }, 'Готово').then(after); }
-        else if (act === 'card-new') { run(function () { return api('cardNew'); }, 'Новая карта выпущена').then(after); }
+        else if (act === 'card-buy') {
+            var ct = S.config.card_tiers || {}, tierHtml = ['classic', 'gold', 'platinum'].map(function (k) {
+                var c = ct[k] || {}; var price = Number(c.price) > 0 ? fmt(c.price) : 'Бесплатно';
+                return '<div class="bk-tier-opt tier-' + k + '" data-tier="' + k + '"><div class="bk-tier-mini"></div><div class="bk-tier-i"><b>' + TIER[k][2] + '</b><small>' + perks(k) + '</small></div><span class="bk-tier-p">' + price + '</span></div>';
+            }).join('');
+            modal('💳 Заказать карту', '<div class="bk-note">У вас ' + S.cards.length + ' из 3 карт. Стоимость спишется с вашего счёта.</div>' + tierHtml,
+                async function () {
+                    var sel = document.querySelector('.bk-tier-opt.on'); if (!sel) { toast('Выберите тип карты', false); return false; }
+                    var r = await run(function () { return api('cardBuy', { tier: sel.dataset.tier }); }, 'Карта выпущена'); if (!r) return false; await after();
+                }, 'Заказать');
+            document.querySelectorAll('.bk-tier-opt').forEach(function (el) { el.onclick = function () { document.querySelectorAll('.bk-tier-opt').forEach(function (x) { x.classList.remove('on'); }); el.classList.add('on'); }; });
+        }
+
+        else if (act === 'contract-new') openContractNew(t.dataset.prop);
+        else if (act === 'contract-gov') openContractGov(staffView && $('bk-manage') && $('bk-manage').contains(t) ? staffView.user.username : '');
+        else if (act === 'ct-sign') openContractSign(id);
+        else if (act === 'ct-decline') { run(function () { return api('contractDecline', { id: id }); }, 'Готово').then(refreshAll); }
+        else if (act === 'ct-cancel') { if (confirm('Расторгнуть договор? Автосписания прекратятся.')) run(function () { return api('contractCancel', { id: id }); }, 'Договор расторгнут').then(refreshAll); }
+        else if (act === 's-ct-cancel') { if (confirm('Расторгнуть договор?')) run(function () { return api('staffContractCancel', { id: id }); }, 'Договор расторгнут').then(refreshAll); }
 
         // — панель банка —
         else if (act === 's-open') openStaff(Number(id));
@@ -292,14 +356,66 @@
                 modal('⚙️ Настройки банка',
                     f('start_balance', 'Стартовый баланс нового счёта, €', c.start_balance) + f('salary_base', 'Зарплата по умолчанию, €', c.salary_base) + f('salary_interval_hours', 'Зарплата — раз в N часов', c.salary_interval_hours) +
                     f('loan_rate', 'Ставка по кредиту, %', c.loan_rate) + f('loan_max', 'Максимум долга на игрока, €', c.loan_max) + f('loan_max_active', 'Активных кредитов, макс.', c.loan_max_active) + f('loan_interval_hours', 'Платёж по кредиту — раз в N часов', c.loan_interval_hours) + f('loan_max_missed', 'Пропусков до «просрочен»', c.loan_max_missed) + f('sell_back_percent', 'Выкуп недвижимости, %', c.sell_back_percent) +
+                    '<label style="margin-top:12px;color:#fbbf24">Типы карт: цена, лимит перевода, надбавка к зарплате</label>' +
+                    ['classic', 'gold', 'platinum'].map(function (k) { var t = (c.card_tiers || {})[k] || {}; return '<div class="bk-tier-cfg"><b>' + TIER[k][2] + '</b><input id="cfg-t-' + k + '-price" type="number" min="0" step="1" placeholder="цена €" value="' + (t.price == null ? '' : t.price) + '"><input id="cfg-t-' + k + '-lim" type="number" min="0" step="1" placeholder="лимит €" value="' + (t.transfer_limit == null ? '' : t.transfer_limit) + '"><input id="cfg-t-' + k + '-bon" type="number" min="0" step="1" placeholder="+% зарплата" value="' + (t.salary_bonus == null ? '' : t.salary_bonus) + '"></div>'; }).join('') +
                     '<label>Зарплата по фракциям, € (по строке: Фракция=сумма)</label><textarea id="cfg-fac" rows="7">' + Object.keys(fac).map(function (k) { return k + '=' + fac[k]; }).join('\n') + '</textarea>',
                     async function () {
                         var cfg = {}; ['start_balance', 'salary_base', 'salary_interval_hours', 'loan_rate', 'loan_max', 'loan_max_active', 'loan_interval_hours', 'loan_max_missed', 'sell_back_percent'].forEach(function (k) { cfg[k] = val('cfg-' + k); });
+                        cfg.card_tiers = {}; ['classic', 'gold', 'platinum'].forEach(function (k) { cfg.card_tiers[k] = { price: val('cfg-t-' + k + '-price'), transfer_limit: val('cfg-t-' + k + '-lim'), salary_bonus: val('cfg-t-' + k + '-bon') }; });
                         cfg.salary_by_faction = {}; $('cfg-fac').value.split('\n').forEach(function (ln) { var i = ln.lastIndexOf('='); if (i > 0 && ln.slice(i + 1).trim() !== '' && !isNaN(Number(ln.slice(i + 1)))) cfg.salary_by_faction[ln.slice(0, i).trim()] = Number(ln.slice(i + 1)); });
                         var r = await run(function () { return api('staffConfig', { config: cfg }); }, 'Настройки сохранены'); if (!r) return false; await after();
                     }, 'Сохранить');
             });
         }
+    }
+
+
+    // ── окна договоров ─────────────────────────────────────────────────────
+    var refreshAll = async function () { await load(true); await refreshStaff(); };
+    function openContractNew(prop) {
+        var propOpts = '<option value="">— без привязки к дому —</option>' + (S.owned || []).map(function (p) { return '<option value="' + p.id + '"' + (String(p.id) === String(prop) ? ' selected' : '') + '>' + esc(p.emoji + ' ' + p.title) + '</option>'; }).join('');
+        modal('📑 Новый договор',
+            '<label>Кто вы в договоре</label><select id="bk-f-role"><option value="payee"' + (prop ? ' selected' : '') + '>Мне платят (я сдаю дом)</option><option value="payer"' + (prop ? '' : ' selected') + '>Я плачу (я арендую)</option></select>' +
+            '<label>Ник второй стороны</label><input id="bk-f-cp" placeholder="Ivan_Ivanov" autocomplete="off">' +
+            '<label>Тип</label><select id="bk-f-kind"><option value="rent">Аренда дома</option><option value="bill">Счёт за дом (коммуналка и т.п.)</option></select>' +
+            '<label>Название</label><input id="bk-f-title" maxlength="80" placeholder="Например: Аренда квартиры в центре">' +
+            '<label>Сумма за период, €</label><input id="bk-f-amt" type="number" min="1" step="0.01">' +
+            '<label>Период платежа, дней</label><input id="bk-f-days" type="number" min="1" max="365" value="7">' +
+            '<div id="bk-prop-wrap"><label>Ваш дом (если сдаёте)</label><select id="bk-f-prop">' + propOpts + '</select></div>' +
+            '<div class="bk-note">Вторая сторона получит предложение и должна подписать его во вкладке «Договоры». После подписания деньги списываются автоматически.</div>',
+            async function () {
+                var r = await run(function () { return api('contractCreate', { role: val('bk-f-role'), counterparty: val('bk-f-cp'), kind: val('bk-f-kind'), title: val('bk-f-title'), amount: val('bk-f-amt'), days: val('bk-f-days'), propertyId: val('bk-f-role') === 'payee' ? val('bk-f-prop') : '' }); }, 'Предложение отправлено — ждём подписи');
+                if (!r) return false; panel = 'contracts'; await refreshAll();
+            }, 'Предложить');
+        var sync = function () { $('bk-prop-wrap').style.display = val('bk-f-role') === 'payee' ? '' : 'none'; };
+        $('bk-f-role').onchange = sync; sync();
+    }
+    function openContractGov(payer) {
+        modal('🏛️ Счёт от государства',
+            '<label>Ник плательщика</label><input id="bk-f-cp" value="' + esc(payer || '') + '" placeholder="Ivan_Ivanov" autocomplete="off">' +
+            '<label>Получатель (пусто = казна/государство)</label><input id="bk-f-payee" placeholder="необязательно: ник игрока" autocomplete="off">' +
+            '<label>Тип</label><select id="bk-f-kind"><option value="bill">Счёт за дом (налог, коммуналка)</option><option value="rent">Аренда государственного жилья</option></select>' +
+            '<label>Название</label><input id="bk-f-title" maxlength="80" placeholder="Например: Налог на недвижимость">' +
+            '<label>Сумма за период, €</label><input id="bk-f-amt" type="number" min="1" step="0.01">' +
+            '<label>Период платежа, дней</label><input id="bk-f-days" type="number" min="1" max="365" value="7">' +
+            (S.staff ? '<label class="bk-check"><input type="checkbox" id="bk-f-man"> Обязательный счёт (без подписи игрока, списывается сразу)</label>' : '') +
+            '<div class="bk-note">Если счёт не обязательный, игрок получит уведомление и должен подписать договор — только после этого начнутся списания.</div>',
+            async function () {
+                var man = $('bk-f-man') && $('bk-f-man').checked;
+                var r = await run(function () { return api('contractGov', { payer: val('bk-f-cp'), payee: val('bk-f-payee'), kind: val('bk-f-kind'), title: val('bk-f-title'), amount: val('bk-f-amt'), days: val('bk-f-days'), mandatory: man }); }, man ? 'Обязательный счёт выставлен' : 'Счёт выставлен — ждём подписи игрока');
+                if (!r) return false; await refreshAll();
+            }, 'Выставить');
+    }
+    function openContractSign(id) {
+        var c = (S.contracts || []).filter(function (x) { return String(x.id) === String(id); })[0]; if (!c) return;
+        var days = Math.round(c.interval_hours / 24 * 10) / 10;
+        modal('✍️ Подписание договора',
+            '<div class="bk-ct-doc"><b>' + esc(c.title) + '</b><p>Плательщик: <b>' + esc(c.payer) + '</b><br>Получатель: <b>' + esc(c.payee || 'Государство') + '</b>' + (c.property ? '<br>Объект: ' + esc(c.property.emoji + ' ' + c.property.title) : '') + '<br>Платёж: <b>' + fmt(c.amount) + '</b> каждые <b>' + days + '</b> дн.<br>Первый платёж: <b>сразу при подписании</b>' + (c.note ? '<br>Примечание: ' + esc(c.note) : '') + '</p></div>' +
+            '<label>Подпись — введите свой ник: ' + esc(S.user.username) + '</label><input id="bk-f-sign" placeholder="' + esc(S.user.username) + '" autocomplete="off">' +
+            '<div class="bk-note">Подписывая, вы соглашаетесь на автоматическое списание суммы с карты. Расторгнуть договор можно в любой момент во вкладке «Договоры».</div>',
+            async function () {
+                var r = await run(function () { return api('contractSign', { id: id, signature: val('bk-f-sign') }); }, 'Договор подписан — автоплатёж включён'); if (!r) return false; await refreshAll();
+            }, 'Подписать');
     }
 
     // ── подключение к сайту ────────────────────────────────────────────────
