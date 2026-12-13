@@ -606,3 +606,33 @@ body.server-banner-bottom-active {
 .bk-sign-alert{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08);color:#fde68a}
 .bk-modal .bk-check{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;color:#cbd5e1}
 .bk-modal input[type=checkbox]{flex:none;min-width:0;width:18px;height:18px;padding:0;accent-color:var(--cyan)}
+
+/* ═══════════ БАНК v4: банки-эмитенты (Сбербанк / Т-Банк / Альфа-Банк) ═══════════
+   !important нужен: общий «редизайн» сайта перекрашивает всё, где в классе есть слово card */
+.bk-cards{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;transform:none!important;padding:0!important}
+.bk-card{border:0!important;border-radius:20px!important;transform:none!important;color:#fff;position:relative}
+.bk-card:hover{transform:none!important}
+.bk-card.bank-sber{background:linear-gradient(135deg,#2fc24d 0%,#169a38 38%,#0a5a24 78%,#04210d 100%)!important;box-shadow:0 14px 40px rgba(34,160,70,.32)!important}
+.bk-card.bank-tbank{background:linear-gradient(135deg,#ffe45c 0%,#ffcf1f 40%,#c99a00 78%,#3a2c00 100%)!important;color:#1a1a1a!important;box-shadow:0 14px 40px rgba(255,214,0,.28)!important}
+.bk-card.bank-alfa{background:linear-gradient(135deg,#ff4a3d 0%,#e32a1d 40%,#98130b 78%,#2b0503 100%)!important;box-shadow:0 14px 40px rgba(239,49,36,.3)!important}
+.bk-card.bank-sber .bk-card-num,.bk-card.bank-alfa .bk-card-num{color:#fff}
+.bk-card.bank-tbank .bk-card-num{color:#1a1a1a;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.bk-card.tier-classic:before{display:none}
+.bk-card.tier-gold{outline:2px solid rgba(253,224,71,.85);outline-offset:-3px}
+.bk-card.tier-platinum{outline:2px solid rgba(226,232,240,.9);outline-offset:-3px}
+.bk-card.tier-gold .bk-tier-badge{background:linear-gradient(135deg,#fde68a,#d97706);color:#3b1d02}
+.bk-card.tier-platinum .bk-tier-badge{background:linear-gradient(135deg,#f8fafc,#94a3b8);color:#0f172a}
+.bk-card.tier-classic .bk-tier-badge{background:rgba(0,0,0,.28);color:#fff}
+.bk-card.bank-tbank.tier-classic .bk-tier-badge{background:rgba(0,0,0,.75);color:#ffdd2d}
+.bk-brand{display:flex;align-items:center;gap:10px}
+.bk-brand b{display:block;font-size:17px;letter-spacing:1.5px;line-height:1.1;font-weight:700}
+.bk-brand small{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;opacity:.8;margin-top:2px}
+.bk-logo{font-style:normal;width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:none;background:#fff;color:#16a34a}
+.bank-tbank .bk-logo{background:#1a1a1a;color:#ffdd2d;border-radius:10px}
+.bank-alfa .bk-logo{background:#fff;color:#e32a1d;border-radius:10px}
+.bk-bank-pick{display:flex;gap:8px;flex-wrap:wrap}
+.bk-bank-opt{flex:1;min-width:110px;display:flex;align-items:center;gap:8px;padding:10px 12px;border:2px solid rgba(255,255,255,.1);border-radius:14px;cursor:pointer;background:rgba(255,255,255,.03);transition:.15s}
+.bk-bank-opt b{color:#fff;font-size:13px;letter-spacing:.5px}
+.bk-bank-opt .bk-logo{width:28px;height:28px;font-size:15px}
+.bk-bank-opt:hover{border-color:rgba(0,245,255,.4)}
+.bk-bank-opt.on{border-color:var(--cyan);background:rgba(0,245,255,.08)}
