@@ -325,42 +325,6 @@ nav{background:rgba(3,7,18,.72)!important;backdrop-filter:blur(22px) saturate(16
   html.rd-js .rd-reveal{opacity:1;transform:none}
 }
 
-/* ===== ЕДИНАЯ ПАНЕЛЬ УПРАВЛЕНИЯ (профиль) ===== */
-.ah-off{display:none!important}
-body.ah-on #owner-panel>.sep,body.ah-on #owner-panel>.owner-panel-banner,body.ah-on #admin-banner-panel>.sep,body.ah-on #admin-server-banner-panel>.sep,body.ah-on #admin-users-panel>.sep,body.ah-on #admin-discord-request-panel>.sep{display:none}
-#admin-hub{margin:8px 0 14px;padding:14px 16px;border-radius:18px;border:1px solid color-mix(in srgb,var(--cyan) 25%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--cyan) 7%,transparent),rgba(255,255,255,.015)),var(--card);position:sticky;top:76px;z-index:20;backdrop-filter:blur(14px)}
-.ah-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
-.ah-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;color:#fff}
-.ah-stats{display:flex;gap:8px;flex-wrap:wrap}
-.ah-stat{font-size:12px;font-weight:700;letter-spacing:1px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.06);color:var(--text)}
-.ah-stat b{color:var(--cyan)}
-.ah-stat.warn b{color:#fbbf24}
-.ah-chips{display:flex;gap:6px;flex-wrap:wrap}
-.ah-chip{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:13px;padding:7px 12px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:var(--text);transition:all .2s}
-.ah-chip:hover{color:#fff;border-color:color-mix(in srgb,var(--cyan) 45%,transparent)}
-.ah-chip.on{color:#030712;background:linear-gradient(135deg,var(--cyan),var(--blue));border-color:transparent}
-.ah-search{width:100%;margin:0 0 10px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#fff;font-family:'Rajdhani',sans-serif;font-size:14px}
-
-/* ===== РЕДИЗАЙН: ПОРТАЛ ===== */
-#rd-welcome{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 22px;margin-bottom:18px;border-radius:20px;border:1px solid color-mix(in srgb,var(--cyan) 22%,transparent);background:linear-gradient(120deg,color-mix(in srgb,var(--cyan) 12%,transparent),rgba(255,255,255,.02) 60%),var(--card)}
-#rd-welcome .w-hi{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:#fff}
-#rd-welcome .w-sub{color:var(--text);font-size:13px;margin-top:2px}
-#rd-welcome .w-btns{display:flex;gap:8px;flex-wrap:wrap}
-.portal-nav{display:flex;gap:6px;padding:6px;margin-bottom:16px;overflow-x:auto;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);scrollbar-width:none;position:sticky;top:76px;z-index:15;backdrop-filter:blur(14px)}
-.portal-nav::-webkit-scrollbar{display:none}
-.portal-nav-btn{border-radius:11px!important;white-space:nowrap;transition:all .25s var(--rd-ease)}
-.portal-nav-btn.active{background:linear-gradient(135deg,var(--cyan),var(--blue))!important;color:#030712!important;box-shadow:0 8px 20px -8px color-mix(in srgb,var(--cyan) 60%,transparent)}
-.rd-psearch{width:100%;margin-bottom:14px;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);color:#fff;font-family:'Rajdhani',sans-serif;font-size:15px}
-.portal-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-.portal-card{position:relative;padding:20px!important;overflow:hidden;cursor:pointer}
-.portal-card .portal-icon{display:inline-flex!important;align-items:center;justify-content:center;width:52px;height:52px;border-radius:15px;font-size:26px;margin-bottom:12px;background:color-mix(in srgb,var(--cyan) 12%,transparent);border:1px solid color-mix(in srgb,var(--cyan) 25%,transparent);transition:transform .35s var(--rd-ease)}
-.portal-card:hover .portal-icon{transform:scale(1.12) rotate(-6deg)}
-.portal-card .portal-title{font-weight:700;font-size:17px;color:#fff;margin-bottom:4px}
-.portal-card .portal-desc{font-size:13px;color:var(--text);line-height:1.45}
-.portal-card::after{content:'→';position:absolute;right:16px;bottom:14px;color:var(--cyan);opacity:0;transform:translateX(-8px);transition:all .3s var(--rd-ease)}
-.portal-card:hover::after{opacity:1;transform:none}
-.rd-hide{display:none!important}
-
 /* ===== РЕДИЗАЙН: ГЛАВНАЯ ===== */
 #tab-main .hero{padding:104px 48px 96px;border-radius:30px}
 #tab-main .hero h1{font-size:clamp(54px,9vw,112px)}
@@ -380,51 +344,6 @@ body.ah-on #owner-panel>.sep,body.ah-on #owner-panel>.owner-panel-banner,body.ah
 #tab-main .stat-num{font-family:'Bebas Neue',sans-serif;font-size:46px!important;background:linear-gradient(135deg,var(--cyan),var(--blue));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 #tab-main .faction-category .section-title{display:flex;align-items:center;gap:12px}
 #tab-main .faction-category .section-title::before{content:'';width:5px;height:30px;border-radius:4px;background:linear-gradient(180deg,var(--cyan),var(--blue))}
-/* ===== РЕДИЗАЙН: ПРОФИЛЬ v3 (шапка-обложка + вкладки) ===== */
-#profile-user:not([style*="none"]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
-#profile-user>*{grid-column:1/-1;min-width:0}
-#rd-cover{border-radius:26px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:var(--card)}
-#rd-cover .cv-banner{height:128px;background:radial-gradient(60% 140% at 15% 0%,color-mix(in srgb,var(--cyan) 45%,transparent),transparent 70%),radial-gradient(50% 140% at 90% 100%,rgba(168,85,247,.35),transparent 70%),linear-gradient(135deg,#0b1220,#111827)}
-#rd-cover .cv-body{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:0 26px 22px;margin-top:-54px}
-#rd-cover .cv-id{flex:1;min-width:260px}
-#rd-cover .cv-id>div{margin:0!important;align-items:flex-end!important}
-#rd-cover .profile-stats-grid{display:grid!important;grid-template-columns:repeat(3,96px);gap:8px;margin:0!important}
-#rd-cover .profile-stat{padding:10px 6px!important;border-radius:14px!important;text-align:center;background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.08)!important}
-#rd-cover .profile-stat-num{font-family:'Bebas Neue',sans-serif!important;font-size:30px!important;line-height:1;background:linear-gradient(135deg,var(--cyan),var(--blue));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-#rd-cover .profile-stat-label{font-size:10px!important;letter-spacing:1px;text-transform:uppercase;margin-top:4px}
-.profile-avatar-big{width:112px!important;height:112px!important;border-radius:28px!important;box-shadow:0 0 0 4px var(--card),0 0 0 6px color-mix(in srgb,var(--cyan) 70%,transparent),0 18px 40px -12px color-mix(in srgb,var(--cyan) 55%,transparent);transition:transform .3s var(--rd-ease)}
-.profile-avatar-big:hover{transform:scale(1.05) rotate(-2deg)}
-#profile-username{font-size:34px!important}
-#rd-ptabs{display:flex;gap:6px;flex-wrap:wrap;padding:6px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
-#rd-ptabs .ah-chip{flex:1;text-align:center;padding:10px 14px;font-size:14px}
-#profile-user[data-active="overview"]>[data-sec]:not([data-sec="overview"]),
-#profile-user[data-active="actions"]>[data-sec]:not([data-sec="actions"]),
-#profile-user[data-active="settings"]>[data-sec]:not([data-sec="settings"]),
-#profile-user[data-active="admin"]>[data-sec]:not([data-sec="admin"]){display:none!important}
-#profile-user>[data-sec="overview"].profile-card{grid-column:1/2}
-#profile-user>#profile-notifications{grid-column:2/3}
-#profile-user>.rd-theme{grid-column:1/2}
-#profile-user>.rd-pass{grid-column:2/3}
-#profile-user>.rd-logout{justify-self:end;width:auto!important;margin:0!important;padding:10px 22px!important}
-.profile-row{padding:11px 0!important;border-bottom:1px solid rgba(255,255,255,.06)}
-.profile-row:last-child{border-bottom:none}
-#rd-complete{margin:6px 0 10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
-#rd-complete .c-top{display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:1px;color:var(--text);margin-bottom:8px}
-#rd-complete .c-top b{color:var(--cyan)}
-#rd-complete .c-bar{height:7px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden}
-#rd-complete .c-fill{height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .6s var(--rd-ease)}
-#rd-complete .c-hint{font-size:12px;color:var(--text);margin-top:8px}
-.rd-quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.rd-quick>div:first-child{grid-column:1/-1}
-.rd-quick .profile-action-btn{display:flex!important;align-items:center;gap:10px;margin:0!important;width:auto!important;padding:14px!important;border-radius:14px!important;text-align:left;background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.07)!important;transition:all .25s var(--rd-ease)}
-.rd-quick .profile-action-btn:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--cyan) 50%,transparent)!important}
-@media (max-width:760px){
-  #profile-user:not([style*="none"]){grid-template-columns:1fr}
-  #profile-user>*,#profile-user>[data-sec="overview"].profile-card,#profile-user>#profile-notifications,#profile-user>.rd-theme,#profile-user>.rd-pass{grid-column:1}
-  #rd-cover .cv-body{padding:0 16px 18px}
-  #rd-cover .profile-stats-grid{grid-template-columns:repeat(3,1fr);width:100%}
-}
-
 /* ===== ГЛАВНАЯ: шаги, новости, вопросы; ПОРТАЛ: категории ===== */
 .rd-block{margin:0 0 36px}
 .rd-h{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:3px;color:#fff;margin-bottom:14px;display:flex;align-items:center;gap:12px}
@@ -473,27 +392,6 @@ body.ah-on #owner-panel>.sep,body.ah-on #owner-panel>.owner-panel-banner,body.ah
 .faction-card::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--blue));opacity:0;transition:opacity .3s}
 .faction-card:hover::before{opacity:1}
 @media (max-width:900px){#tab-main .hero{grid-template-columns:1fr;padding:44px 22px;gap:24px}}
-
-/* ===== ПОЛНЫЙ РЕДИЗАЙН: ПОРТАЛ v2 (меню слева, контент справа) ===== */
-#portal-main-view:not([style*="none"]){display:grid!important;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}
-#portal-main-view>*{grid-column:2;min-width:0}
-#portal-main-view>:first-child,#portal-main-view>#rd-welcome{grid-column:1/-1}
-#portal-main-view>.portal-nav{grid-column:1;grid-row:3/span 30;flex-direction:column;overflow:visible;position:sticky;top:88px;margin:0;padding:10px;gap:4px;border-radius:20px}
-#portal-main-view>.portal-nav .portal-nav-btn{width:100%;text-align:left;padding:12px 14px!important;font-size:15px}
-.portal-nav .rd-help{display:block;margin-top:8px;padding:12px 14px;border-radius:12px;text-decoration:none;font-weight:700;font-size:14px;color:var(--text);border:1px dashed rgba(255,255,255,.15);transition:all .25s}
-.portal-nav .rd-help:hover{color:#fff;border-color:var(--cyan)}
-.portal-card{display:grid!important;grid-template-columns:56px 1fr;grid-template-areas:"i t" "i d";column-gap:14px;row-gap:2px;align-items:center}
-.portal-card .portal-icon{grid-area:i;margin:0!important}
-.portal-card .portal-title{grid-area:t;margin:0!important;align-self:end}
-.portal-card .portal-desc{grid-area:d;align-self:start}
-.portal-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important}
-@media (max-width:860px){
-  #portal-main-view:not([style*="none"]){grid-template-columns:1fr}
-  #portal-main-view>*,#portal-main-view>.portal-nav{grid-column:1;grid-row:auto}
-  #portal-main-view>.portal-nav{flex-direction:row;overflow-x:auto;position:static}
-  #portal-main-view>.portal-nav .portal-nav-btn{width:auto}
-  .portal-nav .rd-help{display:none}
-}
 
 /* ===== НОВОСТИ ===== */
 #news-composer{margin-bottom:20px}
@@ -640,9 +538,9 @@ select option,select optgroup{background:#0f172a;color:#fff}
       <button class="nav-btn" id="nav-portal" data-flag-tab="portal" onclick="navigateTo('portal')"><span class="nav-btn-ic">🏛️</span>Портал</button>
       <button class="nav-btn" id="nav-rules" data-flag-tab="rules" onclick="navigateTo('rules')"><span class="nav-btn-ic">📋</span>Правила</button>
       <button class="nav-btn" id="nav-news" data-flag-tab="news" onclick="navigateTo('news')"><span class="nav-btn-ic">📰</span>Новости</button>
-        <button class="nav-btn" id="nav-chat" onclick="navigateTo('chat')"><span class="nav-btn-ic">💬</span>Чаты<span class="notify-dot" id="chat-dot" style="display:none"></span></button>
-        <button class="nav-btn" id="nav-bank" onclick="navigateTo('bank')"><span class="nav-btn-ic">🏦</span>Банк</button>
-        <button class="nav-btn" id="nav-profile" onclick="navigateTo('profile')"><span class="nav-btn-ic">👤</span>Профиль<span class="notify-dot" id="profile-notify-dot" style="display:none"></span><span class="notify-dot" id="profile-discord-missing-dot" style="display:none;background:#f87171" title="Не заполнены данные Discord"></span></button>
+        <button class="nav-btn" id="nav-chat" data-flag-tab="chat" onclick="navigateTo('chat')"><span class="nav-btn-ic">💬</span>Чаты<span class="notify-dot" id="chat-dot" style="display:none"></span></button>
+        <button class="nav-btn" id="nav-bank" data-flag-tab="bank" onclick="navigateTo('bank')"><span class="nav-btn-ic">🏦</span>Банк</button>
+        <button class="nav-btn" id="nav-profile" data-flag-tab="profile" onclick="navigateTo('profile')"><span class="nav-btn-ic">👤</span>Профиль<span class="notify-dot" id="profile-notify-dot" style="display:none"></span><span class="notify-dot" id="profile-discord-missing-dot" style="display:none;background:#f87171" title="Не заполнены данные Discord"></span></button>
     </div>
     <div style="display:flex;align-items:center;gap:10px">
       <div class="auth-zone" id="auth-zone"><button class="btn-primary" onclick="openModal('auth')">Войти</button></div>
@@ -655,9 +553,9 @@ select option,select optgroup{background:#0f172a;color:#fff}
   <button class="mobile-nav-btn" id="mnav-portal" data-flag-tab="portal" onclick="navigateTo('portal');closeMobileMenu()">🏛️ Портал</button>
   <button class="mobile-nav-btn" id="mnav-rules" data-flag-tab="rules" onclick="navigateTo('rules');closeMobileMenu()">📋 Правила</button>
   <button class="mobile-nav-btn" id="mnav-news" data-flag-tab="news" onclick="navigateTo('news');closeMobileMenu()">📰 Новости</button>
-    <button class="mobile-nav-btn" id="mnav-chat" onclick="navigateTo('chat');closeMobileMenu()">💬 Чаты</button>
-    <button class="mobile-nav-btn" id="mnav-bank" onclick="navigateTo('bank');closeMobileMenu()">🏦 Банк</button>
-    <button class="mobile-nav-btn" id="mnav-profile" onclick="navigateTo('profile');closeMobileMenu()">👤 Профиль<span class="notify-dot" id="profile-notify-dot-m" style="display:none"></span><span class="notify-dot" id="profile-discord-missing-dot-m" style="display:none;background:#f87171"></span></button>
+    <button class="mobile-nav-btn" id="mnav-chat" data-flag-tab="chat" onclick="navigateTo('chat');closeMobileMenu()">💬 Чаты</button>
+    <button class="mobile-nav-btn" id="mnav-bank" data-flag-tab="bank" onclick="navigateTo('bank');closeMobileMenu()">🏦 Банк</button>
+    <button class="mobile-nav-btn" id="mnav-profile" data-flag-tab="profile" onclick="navigateTo('profile');closeMobileMenu()">👤 Профиль<span class="notify-dot" id="profile-notify-dot-m" style="display:none"></span><span class="notify-dot" id="profile-discord-missing-dot-m" style="display:none;background:#f87171"></span></button>
 </div>
 
 <!-- ГЛАВНАЯ -->
@@ -738,35 +636,71 @@ select option,select optgroup{background:#0f172a;color:#fff}
 <!-- ПОРТАЛ -->
 <div class="tab" id="tab-portal"><div class="container">
   <div id="portal-main-view">
-    <div style="margin-bottom:20px"><div class="section-title">Городской Портал</div><div class="section-sub">Документы, лицензии, заявления и информация</div></div>
-    <div class="portal-nav">
-      <button class="portal-nav-btn active" data-section="services" onclick="switchPortal('services')">🏛️ Услуги</button>
-      <button class="portal-nav-btn" data-section="mydocs" onclick="switchPortal('mydocs')">📄 Мои документы</button>
-      <button class="portal-nav-btn" data-section="salary" onclick="switchPortal('salary')">💰 Зарплаты</button>
-      <button class="portal-nav-btn" data-section="ranks" onclick="switchPortal('ranks')">🏆 Звания</button>
-      <button class="portal-nav-btn" data-section="admin-requests" id="btn-admin-requests" style="display:none" onclick="switchPortal('admin-requests')">⚙️ Заявки</button>
-      <button class="portal-nav-btn" data-section="passports" id="btn-passports" style="display:none" onclick="switchPortal('passports')">📋 Документы</button>
+    <section class="pt-hero">
+      <div class="pt-hero-main">
+        <span class="pt-eyebrow">🏛️ NOVOSIBIRSK RP</span>
+        <h2>Городской портал</h2>
+        <p>Документы, договоры, обращения и финансы — всё, что нужно жителю города, в одном месте.</p>
+        <label class="pt-search"><span>🔍</span><input id="pt-search" placeholder="Найти услугу: паспорт, права, кредит, коммуналка…" autocomplete="off"></label>
+      </div>
+      <div class="pt-me" id="pt-me"></div>
+    </section>
+    <div class="portal-nav pt-tabs">
+      <button class="portal-nav-btn active" data-section="services" onclick="switchPortal('services')"><i>🏛️</i>Услуги</button>
+      <button class="portal-nav-btn" data-section="mydocs" onclick="switchPortal('mydocs')"><i>📄</i>Мои документы</button>
+      <button class="portal-nav-btn" data-section="salary" onclick="switchPortal('salary')"><i>💰</i>Зарплаты</button>
+      <button class="portal-nav-btn" data-section="ranks" onclick="switchPortal('ranks')"><i>🏆</i>Звания</button>
+      <button class="portal-nav-btn" data-section="admin-requests" id="btn-admin-requests" style="display:none" onclick="switchPortal('admin-requests')"><i>⚙️</i>Заявки</button>
+      <button class="portal-nav-btn" data-section="passports" id="btn-passports" style="display:none" onclick="switchPortal('passports')"><i>📋</i>Документы</button>
     </div>
     <div id="portal-services">
-      <div class="portal-grid">
-        <div class="portal-card" data-flag-service="passport" onclick="requireAuth(function(){openModal('passport')})"><span class="portal-icon">🪪</span><div class="portal-title">Паспорт</div><div class="portal-desc">Оформить гражданский паспорт Новосибирска</div></div>
-        <div class="portal-card" data-flag-service="medbook" onclick="requireAuth(function(){openModal('medbook')})"><span class="portal-icon">🏥</span><div class="portal-title">Мед. книжка</div><div class="portal-desc">Получить медицинскую книжку для работы</div></div>
-        <div class="portal-card" data-flag-service="license" onclick="requireAuth(function(){openModal('license')})"><span class="portal-icon">🔫</span><div class="portal-title">Лицензия на оружие</div><div class="portal-desc">Подать заявку на владение оружием</div></div>
-        <div class="portal-card" data-flag-service="driving-license" onclick="requireAuth(function(){openModal('driving-license')})"><span class="portal-icon">🚗</span><div class="portal-title">Права на вождение</div><div class="portal-desc">Подать заявку на получение водительских прав</div></div>
-        <div class="portal-card" data-flag-service="faction-join" onclick="requireAuth(function(){openModal('faction-join')})"><span class="portal-icon">🏛️</span><div class="portal-title">Вступить во фракцию</div><div class="portal-desc">Подать заявление в государственную структуру</div></div>
-        <div class="portal-card" data-flag-service="court" onclick="requireAuth(function(){openModal('court')})"><span class="portal-icon">⚖️</span><div class="portal-title">Подать в суд</div><div class="portal-desc">Открыть судебное дело против игрока</div></div>
-        <div class="portal-card" data-flag-service="government" onclick="requireAuth(function(){openModal('government')})"><span class="portal-icon">📋</span><div class="portal-title">Обращение в Правительство</div><div class="portal-desc">Официальная жалоба или предложение</div></div>
-        <div class="portal-card" data-flag-service="lawyer" onclick="requireAuth(function(){openModal('lawyer')})"><span class="portal-icon">👨‍⚖️</span><div class="portal-title">К Адвокату</div><div class="portal-desc">Запросить юридическую помощь</div></div>
-        <div class="portal-card" data-flag-service="home" onclick="requireAuth(function(){openModal('home')})"><span class="portal-icon">🏠</span><div class="portal-title">Дома</div><div class="portal-desc">Приобретение недвижимости (номер дома из Discord-канала)</div></div>
-        <div class="portal-card" data-flag-service="credit" onclick="requireAuth(function(){openModal('credit')})"><span class="portal-icon">💳</span><div class="portal-title">Кредиты</div><div class="portal-desc">Оформление кредита на жильё, авто или бизнес</div></div>
+      <div class="pt-quick">
+        <button onclick="switchPortal('mydocs')"><i>📄</i><span><b>Мои документы</b><small>Статус заявлений</small></span></button>
+        <button onclick="navigateTo('bank')"><i>🏦</i><span><b>Банк</b><small>Счёт, карты, переводы</small></span></button>
+        <button onclick="navigateTo('chat')"><i>💬</i><span><b>Чаты</b><small>Личные и группы</small></span></button>
+        <button onclick="navigateTo('rules')"><i>📋</i><span><b>Правила</b><small>Прочитайте перед игрой</small></span></button>
       </div>
-      <div style="margin:28px 0 14px"><div class="section-title" style="font-size:20px">Обращения к администрации</div><div class="section-sub">Вотум недоверия/доверия, жалоба или похвала на игрока, фракцию или сотрудника</div></div>
-      <div class="portal-grid">
-        <div class="portal-card" data-flag-service="vote-no-confidence" onclick="requireAuth(function(){openAppealModal('Вотум недоверия')})"><span class="portal-icon">🔴</span><div class="portal-title">Вотум недоверия</div><div class="portal-desc">Выразить недоверие сотруднику или фракции</div></div>
-        <div class="portal-card" data-flag-service="vote-confidence" onclick="requireAuth(function(){openAppealModal('Вотум доверия')})"><span class="portal-icon">🟢</span><div class="portal-title">Вотум доверия</div><div class="portal-desc">Выразить доверие сотруднику или фракции</div></div>
-        <div class="portal-card" data-flag-service="complaint" onclick="requireAuth(function(){openAppealModal('Жалоба')})"><span class="portal-icon">⚠️</span><div class="portal-title">Жалоба</div><div class="portal-desc">Пожаловаться на игрока, фракцию или сотрудника</div></div>
-        <div class="portal-card" data-flag-service="praise" onclick="requireAuth(function(){openAppealModal('Похвала')})"><span class="portal-icon">👍</span><div class="portal-title">Похвала</div><div class="portal-desc">Отметить хорошую работу игрока или сотрудника</div></div>
-      </div>
+
+      <section class="pt-sec">
+        <header><i>🪪</i><div><h3>Личные документы</h3><p>Паспорт, медицинская книжка, лицензии и права</p></div></header>
+        <div class="pt-grid">
+          <div class="portal-card pt-tile" data-tone="cyan" data-flag-service="passport" onclick="requireAuth(function(){openModal('passport')})"><span class="portal-icon">🪪</span><div class="pt-t"><div class="portal-title">Паспорт</div><div class="portal-desc">Оформить гражданский паспорт Новосибирска</div></div><span class="pt-go">→</span></div>
+          <div class="portal-card pt-tile" data-tone="green" data-flag-service="medbook" onclick="requireAuth(function(){openModal('medbook')})"><span class="portal-icon">🏥</span><div class="pt-t"><div class="portal-title">Мед. книжка</div><div class="portal-desc">Получить медицинскую книжку для работы</div></div><span class="pt-go">→</span></div>
+          <div class="portal-card pt-tile" data-tone="red" data-flag-service="license" onclick="requireAuth(function(){openModal('license')})"><span class="portal-icon">🔫</span><div class="pt-t"><div class="portal-title">Лицензия на оружие</div><div class="portal-desc">Подать заявку на владение оружием</div></div><span class="pt-go">→</span></div>
+          <div class="portal-card pt-tile" data-tone="amber" data-flag-service="driving-license" onclick="requireAuth(function(){openModal('driving-license')})"><span class="portal-icon">🚗</span><div class="pt-t"><div class="portal-title">Права на вождение</div><div class="portal-desc">Заявка на водительские права любой категории</div></div><span class="pt-go">→</span></div>
+        </div>
+      </section>
+
+      <section class="pt-sec">
+        <header><i>⚖️</i><div><h3>Государство и право</h3><p>Фракции, суд, адвокаты и обращения в Правительство</p></div></header>
+        <div class="pt-grid">
+          <div class="portal-card pt-tile" data-tone="purple" data-flag-service="faction-join" onclick="requireAuth(function(){openModal('faction-join')})"><span class="portal-icon">🏛️</span><div class="pt-t"><div class="portal-title">Вступить во фракцию</div><div class="portal-desc">Заявление в государственную структуру</div></div><span class="pt-go">→</span></div>
+          <div class="portal-card pt-tile" data-tone="blue" data-flag-service="court" onclick="requireAuth(function(){openModal('court')})"><span class="portal-icon">⚖️</span><div class="pt-t"><div class="portal-title">Подать в суд</div><div class="portal-desc">Открыть судебное дело против игрока</div></div><span class="pt-go">→</span></div>
+          <div class="portal-card pt-tile" data-tone="cyan" data-flag-service="government" onclick="requireAuth(function(){openModal('government')})"><span class="portal-icon">📋</span><div class="pt-t"><div class="portal-title">Обращение в Правительство</div><div class="portal-desc">Официальная жалоба или предложение</div></div><span class="pt-go">→</span></div>
+          <div class="portal-card pt-tile" data-tone="green" data-flag-service="lawyer" onclick="requireAuth(function(){openModal('lawyer')})"><span class="portal-icon">👨‍⚖️</span><div class="pt-t"><div class="portal-title">К Адвокату</div><div class="portal-desc">Запросить юридическую помощь</div></div><span class="pt-go">→</span></div>
+        </div>
+      </section>
+
+      <section class="pt-sec">
+        <header><i>🏠</i><div><h3>Имущество и финансы</h3><p>Дома, кредиты, коммуналка и ваш банковский счёт</p></div></header>
+        <div class="pt-grid">
+          <div class="portal-card pt-tile" data-tone="amber" data-flag-service="home" onclick="requireAuth(function(){openModal('home')})"><span class="portal-icon">🏠</span><div class="pt-t"><div class="portal-title">Дома</div><div class="portal-desc">Приобретение недвижимости (номер дома из Discord-канала)</div></div><span class="pt-go">→</span></div>
+          <div class="portal-card pt-tile" data-tone="purple" data-flag-service="credit" onclick="requireAuth(function(){openModal('credit')})"><span class="portal-icon">💳</span><div class="pt-t"><div class="portal-title">Кредиты</div><div class="portal-desc">Заявка на кредит: жильё, авто или бизнес</div></div><span class="pt-go">→</span></div>
+          <div class="portal-card pt-tile pt-new" data-tone="cyan" data-flag-service="utility" onclick="requireAuth(function(){window.NRPBank&&NRPBank.openUtility()})"><span class="portal-icon">🏙️</span><div class="pt-t"><div class="portal-title">Коммуналка</div><div class="portal-desc">Договор с городом: свет, вода, отопление — платёж с карты автоматически</div></div><span class="pt-go">→</span></div>
+          <div class="portal-card pt-tile" data-tone="green" onclick="navigateTo('bank')"><span class="portal-icon">🏦</span><div class="pt-t"><div class="portal-title">Банк</div><div class="portal-desc">Счёт, карты, переводы, кредиты и аренда</div></div><span class="pt-go">→</span></div>
+        </div>
+      </section>
+
+      <section class="pt-sec">
+        <header><i>🗳️</i><div><h3>Обращения к администрации</h3><p>Вотум доверия или недоверия, жалоба, похвала</p></div></header>
+        <div class="pt-grid">
+          <div class="portal-card pt-tile" data-tone="red" data-flag-service="vote-no-confidence" onclick="requireAuth(function(){openAppealModal('Вотум недоверия')})"><span class="portal-icon">🔴</span><div class="pt-t"><div class="portal-title">Вотум недоверия</div><div class="portal-desc">Выразить недоверие сотруднику или фракции</div></div><span class="pt-go">→</span></div>
+          <div class="portal-card pt-tile" data-tone="green" data-flag-service="vote-confidence" onclick="requireAuth(function(){openAppealModal('Вотум доверия')})"><span class="portal-icon">🟢</span><div class="pt-t"><div class="portal-title">Вотум доверия</div><div class="portal-desc">Выразить доверие сотруднику или фракции</div></div><span class="pt-go">→</span></div>
+          <div class="portal-card pt-tile" data-tone="amber" data-flag-service="complaint" onclick="requireAuth(function(){openAppealModal('Жалоба')})"><span class="portal-icon">⚠️</span><div class="pt-t"><div class="portal-title">Жалоба</div><div class="portal-desc">Пожаловаться на игрока, фракцию или сотрудника</div></div><span class="pt-go">→</span></div>
+          <div class="portal-card pt-tile" data-tone="blue" data-flag-service="praise" onclick="requireAuth(function(){openAppealModal('Похвала')})"><span class="portal-icon">👍</span><div class="pt-t"><div class="portal-title">Похвала</div><div class="portal-desc">Отметить хорошую работу игрока или сотрудника</div></div><span class="pt-go">→</span></div>
+        </div>
+      </section>
+      <div class="pt-empty" id="pt-empty" style="display:none">😕 Ничего не найдено — попробуйте другое слово</div>
     </div>
     <div id="portal-mydocs" style="display:none">
       <div id="mydocs-guest" class="empty" style="display:none"><div class="empty-icon">🔒</div><p style="margin-bottom:16px">Войдите чтобы увидеть ваши документы</p><button class="btn-primary" onclick="openModal('auth')">Войти</button></div>
@@ -775,21 +709,20 @@ select option,select optgroup{background:#0f172a;color:#fff}
     <div id="portal-salary" style="display:none">
       <div class="profile-card">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px"><span style="font-size:28px">💰</span><div><div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:#fff">Зарплаты фракций</div><div style="color:var(--text);font-size:13px">Актуальные ставки</div></div></div>
-        <table class="salary-table"><thead><tr><th>Фракция</th><th>Зарплата / день</th></tr></thead><tbody>
-          <tr><td>🏛️ Правительство</td><td class="salary-amount">2428€</td></tr>
-          <tr><td>🏛️ Верховный Суд</td><td class="salary-amount">1542€</td></tr>
-          <tr><td>🪖 СОБР</td><td class="salary-amount">1571€</td></tr>
-          <tr><td>🛡️ ФСО</td><td class="salary-amount">1485€</td></tr>
-          <tr><td>🕵️ ФСБ</td><td class="salary-amount">1428€</td></tr>
-          <tr><td>⚖️ Прокуратура</td><td class="salary-amount">1485€</td></tr>
-          <tr><td>🚑 МЧС</td><td class="salary-amount">1285€</td></tr>
-          <tr><td>🏥 Городская Больница</td><td class="salary-amount">1142€</td></tr>
-          <tr><td>🔧 ХАРС (HARS/ADAC)</td><td class="salary-amount">1100€</td></tr>
-          <tr><td>💀 ОПГ</td><td class="salary-amount">1350€</td></tr>
-          <tr><td>🤵 Мафия</td><td class="salary-amount">1300€</td></tr>
-          <tr><td>🚔 Патрульная Полиция (ДПС)</td><td class="salary-amount">1200€</td></tr>
-          <tr><td>👨‍⚖️ Адвокатура</td><td class="salary-amount">1428€</td></tr>
-          <tr><td>🚌 Дальнобойщик / Водитель Автобус</td><td class="salary-amount">1250€</td></tr>
+        <table class="salary-table"><thead><tr><th>Фракция</th><th>Зарплата / час</th></tr></thead><tbody>
+          <tr><td>🏛️ Горадминистрация</td><td class="salary-amount">17,000€</td></tr>
+          <tr><td>🏛️ Верховный Суд</td><td class="salary-amount">10,800€</td></tr>
+          <tr><td>🪖 СОБР</td><td class="salary-amount">11,000€</td></tr>
+          <tr><td>🛡️ ФСО</td><td class="salary-amount">10,400€</td></tr>
+          <tr><td>🕵️ ФСБ</td><td class="salary-amount">10,000€</td></tr>
+          <tr><td>⚖️ Прокуратура</td><td class="salary-amount">10,400€</td></tr>
+          <tr><td>🚑 МЧС</td><td class="salary-amount">9,000€</td></tr>
+          <tr><td>🏥 Городская Больница</td><td class="salary-amount">8,000€</td></tr>
+          <tr><td>🔧 ХАРС</td><td class="salary-amount">7,600€</td></tr>
+          <tr><td>💀 ОПГ</td><td class="salary-amount">11,000€</td></tr>
+          <tr><td>🤵 Мафия</td><td class="salary-amount">12,000€</td></tr>
+          <tr><td>🚔 Патрульная Полиция (ДПС)</td><td class="salary-amount">8,400€</td></tr>
+          <tr><td>👨‍⚖️ Адвокатура</td><td class="salary-amount">10,000€</td></tr>
         </tbody></table>
       </div>
     </div>
@@ -1011,38 +944,10 @@ select option,select optgroup{background:#0f172a;color:#fff}
         <div id="admin-gangs-list"><div class="loading-text" style="opacity:0.5">Загрузка...</div></div>
       </div>
       <div class="profile-card">
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:#fff;margin-bottom:4px">🧯 Экстренное отключение</div>
-        <div style="color:var(--text);font-size:13px;margin-bottom:14px">Управляйте статусом любого раздела или услуги: «Включено» — работает как обычно; «Скоро» — раздел виден, но при нажатии показывается экран «скоро откроется»; «Техработы» — показывается экран «закрыто по техническим причинам»; «Скрыто» — раздел/кнопка полностью пропадает с сайта. Данные при этом никуда не удаляются. Владелец при статусах «Скоро»/«Техработы» видит на карточке маленький жёлтый/красный бейдж, но сам клик у владельца НЕ блокируется (чтобы можно было пользоваться разделом при тестировании) — блокировка действует только для обычных игроков.</div>
-        <div style="font-size:12px;color:var(--cyan);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Разделы сайта</div>
-        <div id="owner-toggle-tabs" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-bottom:18px">
-          <div class="owner-toggle" style="cursor:default;justify-content:space-between"><span>Портал</span><select data-flag-tab="portal" class="form-input" style="width:auto;padding:5px 8px;font-size:12px;margin-left:8px"><option value="on">✅ Включено</option><option value="soon">🚧 Скоро</option><option value="maintenance">🛠️ Техработы</option><option value="off">🚫 Скрыто</option></select></div>
-          <div class="owner-toggle" style="cursor:default;justify-content:space-between"><span>Правила</span><select data-flag-tab="rules" class="form-input" style="width:auto;padding:5px 8px;font-size:12px;margin-left:8px"><option value="on">✅ Включено</option><option value="soon">🚧 Скоро</option><option value="maintenance">🛠️ Техработы</option><option value="off">🚫 Скрыто</option></select></div>
-        </div>
-        <div style="font-size:12px;color:var(--cyan);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Услуги портала</div>
-        <div id="owner-toggle-services" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-bottom:16px">
-          <div class="owner-toggle" style="cursor:default;justify-content:space-between"><span>Паспорт</span><select data-flag-service="passport" class="form-input" style="width:auto;padding:5px 8px;font-size:12px;margin-left:8px"><option value="on">✅ Включено</option><option value="soon">🚧 Скоро</option><option value="maintenance">🛠️ Техработы</option><option value="off">🚫 Скрыто</option></select></div>
-          <div class="owner-toggle" style="cursor:default;justify-content:space-between"><span>Мед. книжка</span><select data-flag-service="medbook" class="form-input" style="width:auto;padding:5px 8px;font-size:12px;margin-left:8px"><option value="on">✅ Включено</option><option value="soon">🚧 Скоро</option><option value="maintenance">🛠️ Техработы</option><option value="off">🚫 Скрыто</option></select></div>
-          <div class="owner-toggle" style="cursor:default;justify-content:space-between"><span>Лицензия на оружие</span><select data-flag-service="license" class="form-input" style="width:auto;padding:5px 8px;font-size:12px;margin-left:8px"><option value="on">✅ Включено</option><option value="soon">🚧 Скоро</option><option value="maintenance">🛠️ Техработы</option><option value="off">🚫 Скрыто</option></select></div>
-          <div class="owner-toggle" style="cursor:default;justify-content:space-between"><span>Права на вождение</span><select data-flag-service="driving-license" class="form-input" style="width:auto;padding:5px 8px;font-size:12px;margin-left:8px"><option value="on">✅ Включено</option><option value="soon">🚧 Скоро</option><option value="maintenance">🛠️ Техработы</option><option value="off">🚫 Скрыто</option></select></div>
-          <div class="owner-toggle" style="cursor:default;justify-content:space-between"><span>Вступить во фракцию</span><select data-flag-service="faction-join" class="form-input" style="width:auto;padding:5px 8px;font-size:12px;margin-left:8px"><option value="on">✅ Включено</option><option value="soon">🚧 Скоро</option><option value="maintenance">🛠️ Техработы</option><option value="off">🚫 Скрыто</option></select></div>
-          <div class="owner-toggle" style="cursor:default;justify-content:space-between"><span>Подать в суд</span><select data-flag-service="court" class="form-input" style="width:auto;padding:5px 8px;font-size:12px;margin-left:8px"><option value="on">✅ Включено</option><option value="soon">🚧 Скоро</option><option value="maintenance">🛠️ Техработы</option><option value="off">🚫 Скрыто</option></select></div>
-          <div class="owner-toggle" style="cursor:default;justify-content:space-between"><span>Обращение в Правительство</span><select data-flag-service="government" class="form-input" style="width:auto;padding:5px 8px;font-size:12px;margin-left:8px"><option value="on">✅ Включено</option><option value="soon">🚧 Скоро</option><option value="maintenance">🛠️ Техработы</option><option value="off">🚫 Скрыто</option></select></div>
-          <div class="owner-toggle" style="cursor:default;justify-content:space-between"><span>К адвокату</span><select data-flag-service="lawyer" class="form-input" style="width:auto;padding:5px 8px;font-size:12px;margin-left:8px"><option value="on">✅ Включено</option><option value="soon">🚧 Скоро</option><option value="maintenance">🛠️ Техработы</option><option value="off">🚫 Скрыто</option></select></div>
-          <div class="owner-toggle" style="cursor:default;justify-content:space-between"><span>Дома</span><select data-flag-service="home" class="form-input" style="width:auto;padding:5px 8px;font-size:12px;margin-left:8px"><option value="on">✅ Включено</option><option value="soon">🚧 Скоро</option><option value="maintenance">🛠️ Техработы</option><option value="off">🚫 Скрыто</option></select></div>
-          <div class="owner-toggle" style="cursor:default;justify-content:space-between"><span>Кредиты</span><select data-flag-service="credit" class="form-input" style="width:auto;padding:5px 8px;font-size:12px;margin-left:8px"><option value="on">✅ Включено</option><option value="soon">🚧 Скоро</option><option value="maintenance">🛠️ Техработы</option><option value="off">🚫 Скрыто</option></select></div>
-          <div class="owner-toggle" style="cursor:default;justify-content:space-between"><span>ОПГ / Мафия</span><select data-flag-service="opg-mafia" class="form-input" style="width:auto;padding:5px 8px;font-size:12px;margin-left:8px"><option value="on">✅ Включено</option><option value="soon">🚧 Скоро</option><option value="maintenance">🛠️ Техработы</option><option value="off">🚫 Скрыто</option></select></div>
-        </div>
-        <div style="font-size:12px;color:var(--cyan);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Главная страница</div>
-        <div id="owner-toggle-main-services" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-bottom:16px">
-          <div class="owner-toggle" style="cursor:default;justify-content:space-between"><span>Блок «Команда»</span><select data-flag-service="team" class="form-input" style="width:auto;padding:5px 8px;font-size:12px;margin-left:8px"><option value="on">✅ Включено</option><option value="soon">🚧 Скоро</option><option value="maintenance">🛠️ Техработы</option><option value="off">🚫 Скрыто</option></select></div>
-        </div>
-        <div style="font-size:12px;color:var(--cyan);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Обращения к администрации</div>
-        <div id="owner-toggle-appeal-services" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-bottom:16px">
-          <div class="owner-toggle" style="cursor:default;justify-content:space-between"><span>Вотум недоверия</span><select data-flag-service="vote-no-confidence" class="form-input" style="width:auto;padding:5px 8px;font-size:12px;margin-left:8px"><option value="on">✅ Включено</option><option value="soon">🚧 Скоро</option><option value="maintenance">🛠️ Техработы</option><option value="off">🚫 Скрыто</option></select></div>
-          <div class="owner-toggle" style="cursor:default;justify-content:space-between"><span>Вотум доверия</span><select data-flag-service="vote-confidence" class="form-input" style="width:auto;padding:5px 8px;font-size:12px;margin-left:8px"><option value="on">✅ Включено</option><option value="soon">🚧 Скоро</option><option value="maintenance">🛠️ Техработы</option><option value="off">🚫 Скрыто</option></select></div>
-          <div class="owner-toggle" style="cursor:default;justify-content:space-between"><span>Жалоба</span><select data-flag-service="complaint" class="form-input" style="width:auto;padding:5px 8px;font-size:12px;margin-left:8px"><option value="on">✅ Включено</option><option value="soon">🚧 Скоро</option><option value="maintenance">🛠️ Техработы</option><option value="off">🚫 Скрыто</option></select></div>
-          <div class="owner-toggle" style="cursor:default;justify-content:space-between"><span>Похвала</span><select data-flag-service="praise" class="form-input" style="width:auto;padding:5px 8px;font-size:12px;margin-left:8px"><option value="on">✅ Включено</option><option value="soon">🚧 Скоро</option><option value="maintenance">🛠️ Техработы</option><option value="off">🚫 Скрыто</option></select></div>
-        </div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:#fff;margin-bottom:4px">🧯 Управление разделами</div>
+        <div style="color:var(--text);font-size:13px;margin-bottom:14px">Включайте, ставьте «Скоро» или «Техработы» и скрывайте любые вкладки, услуги и функции банка — <b>на нужное время</b> (от 15 минут до недели или по своим датам). Когда срок истечёт, раздел включится сам. Данные при этом никуда не удаляются. Владелец и Зам. всегда видят сайт полностью.</div>
+        <div id="flags-ui"></div>
+        <div class="sep"></div>
         <div style="font-size:12px;color:var(--cyan);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">✏️ Тексты для статусов «Скоро» / «Техработы»</div>
         <div style="color:var(--text);font-size:12px;margin-bottom:10px">Этот текст видят посетители, когда нажимают на раздел со статусом «Скоро» или «Техработы». Можно использовать <b>{name}</b> — он автоматически заменится на название раздела.</div>
         <div class="form-group"><label class="form-label">Текст для статуса «Скоро»</label><textarea id="status-msg-soon" class="form-input" placeholder="Раздел «{name}» скоро откроется — следите за новостями." style="min-height:60px"></textarea></div>
@@ -1064,6 +969,7 @@ select option,select optgroup{background:#0f172a;color:#fff}
         <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:#f87171;margin-bottom:4px">🚨 Полная остановка сайта</div>
         <div style="color:var(--text);font-size:13px;margin-bottom:14px">Отдельный «большой рубильник» — специально вынесен отдельно от «Экстренного отключения» выше. Полностью закрывает сайт для ВСЕХ обычных посетителей экраном «Техническое обслуживание», независимо от того, что настроено в разделах и услугах выше. Владелец и Заместитель Главного Владельца по-прежнему видят и могут пользоваться сайтом (в том числе чтобы включить всё обратно). Используйте только при реальной аварии.</div>
         <div class="form-group"><label class="form-label">Текст на экране техобслуживания</label><textarea id="maintenance-message" class="form-input" placeholder="Сайт временно на техническом обслуживании. Мы скоро вернёмся!"></textarea></div>
+        <div class="form-group"><label class="form-label">На сколько включить остановку</label><select id="maintenance-duration" class="form-input"><option value="0">Пока не выключу сам</option><option value="10">10 минут</option><option value="30">30 минут</option><option value="60">1 час</option><option value="180">3 часа</option><option value="720">12 часов</option><option value="1440">Сутки</option></select></div>
         <button class="form-submit" id="maintenance-toggle-btn" style="background:linear-gradient(135deg,#b91c1c,#ef4444);border-color:#ef4444" onclick="toggleMaintenanceMode()">🚨 Включить полную остановку сайта</button>
       </div>
       <div class="profile-card">
@@ -1403,137 +1309,9 @@ select option,select optgroup{background:#0f172a;color:#fff}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
-/* ===== ЕДИНАЯ ПАНЕЛЬ УПРАВЛЕНИЯ: одна полоса вкладок вместо длинной простыни.
-   Существующие блоки не переносятся и не переписываются — только показываются по одному. ===== */
-(function () {
-  var $ = function (id) { return document.getElementById(id); };
-  var OWNER = [['никнейм пользователю', '✏️ Ник'], ['Запросить', '📨 Запрос ника'], ['Состав', '👥 Команда'], ['ОПГ', '💀 ОПГ/Мафия'], ['Экстренное', '🧯 Разделы'], ['Полная остановка', '🚨 Стоп сайта'], ['Опросник', '🗳️ Опрос']];
-  var items = [], active = null, hub, chipsEl, ownerPanel;
-
-  function init() {
-    ownerPanel = $('owner-panel');
-    if (!ownerPanel || $('admin-hub')) return;
-    var simple = [['admin-users-panel', '👥 Игроки'], ['admin-discord-request-panel', '💬 Discord'], ['admin-banner-panel', '🎨 Баннер'], ['admin-server-banner-panel', '🟢 Сервер']];
-    simple.forEach(function (s) { var n = $(s[0]); if (n) items.push({ label: s[1], node: n, owner: false }); });
-    Array.prototype.forEach.call(ownerPanel.children, function (c) {
-      if (!c.classList.contains('profile-card')) return;
-      var t = c.textContent.slice(0, 90), lab = null;
-      OWNER.forEach(function (o) { if (!lab && t.indexOf(o[0]) !== -1) lab = o[1]; });
-      items.push({ label: lab || '⚙️ Ещё', node: c, owner: true });
-    });
-    hub = document.createElement('div'); hub.id = 'admin-hub'; hub.style.display = 'none';
-    hub.innerHTML = '<div class="ah-head"><div class="ah-title">🛡️ Панель управления</div><div class="ah-stats" id="ah-stats"></div></div><div class="ah-chips" id="ah-chips"></div>';
-    ownerPanel.parentNode.insertBefore(hub, items.length && !items[0].owner ? items[0].node : ownerPanel);
-    chipsEl = $('ah-chips');
-    // Поиск по таблице игроков (обновляется при перерисовке таблицы)
-    var up = $('admin-users-panel'), body = $('users-table-body');
-    if (up && body) {
-      var inp = document.createElement('input'); inp.className = 'ah-search'; inp.placeholder = '🔍 Поиск игрока: ник, роль, фракция…';
-      var card = up.querySelector('.profile-card'); if (card) up.insertBefore(inp, card);
-      var filt = function () { var q = inp.value.trim().toLowerCase(); Array.prototype.forEach.call(body.rows, function (r) { r.style.display = !q || r.textContent.toLowerCase().indexOf(q) !== -1 ? '' : 'none'; }); };
-      inp.addEventListener('input', filt); new MutationObserver(filt).observe(body, { childList: true });
-    }
-    var refresh = function () { render(); };
-    items.forEach(function (it) { new MutationObserver(refresh).observe(it.owner ? ownerPanel : it.node, { attributes: true, attributeFilter: ['style'] }); });
-    render(); loadStats(); setInterval(loadStats, 60000);
-  }
-
-  function avail(it) { return (it.owner ? ownerPanel : it.node).style.display !== 'none'; }
-
-  function render() {
-    var list = items.filter(avail);
-    hub.style.display = list.length ? '' : 'none';
-    document.body.classList.toggle('ah-on', list.length > 0);
-    if (!list.length) return;
-    var saved = null; try { saved = localStorage.getItem('nrp_ah_tab'); } catch (e) {}
-    if (!active || list.indexOf(active) < 0) active = list.filter(function (i) { return i.label === saved; })[0] || list[0];
-    chipsEl.innerHTML = '';
-    var reqChip = document.createElement('button'); reqChip.className = 'ah-chip'; reqChip.textContent = '📥 Заявки';
-    reqChip.onclick = function () { window.navigateTo && navigateTo('portal'); window.switchPortal && switchPortal('admin-requests'); };
-    list.forEach(function (it) {
-      var b = document.createElement('button'); b.className = 'ah-chip' + (it === active ? ' on' : ''); b.textContent = it.label;
-      b.onclick = function () { active = it; try { localStorage.setItem('nrp_ah_tab', it.label); } catch (e) {} render(); };
-      chipsEl.appendChild(b);
-    });
-    chipsEl.appendChild(reqChip);
-    var ownerActive = active.owner;
-    items.forEach(function (it) { if (!it.owner) it.node.classList.toggle('ah-off', it !== active); else it.node.classList.toggle('ah-off', it !== active); });
-    ownerPanel.classList.toggle('ah-off', !ownerActive);
-  }
-
-  function loadStats() {
-    if (typeof db !== 'function' || !hub || hub.style.display === 'none') return;
-    Promise.all([db('requests?status=eq.pending&select=id'), db('users?select=id')]).then(function (r) {
-      $('ah-stats').innerHTML = '<span class="ah-stat' + (r[0].length ? ' warn' : '') + '">Заявок в ожидании: <b>' + r[0].length + '</b></span><span class="ah-stat">Игроков: <b>' + r[1].length + '</b></span>';
-    }).catch(function () {});
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-})();
-
-/* ===== РЕДИЗАЙН ПОРТАЛА И ПРОФИЛЯ: приветствие, поиск услуг, заполненность профиля ===== */
-(function () {
-  var $ = function (id) { return document.getElementById(id); };
-  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-
-  function portal() {
-    var view = $('portal-main-view'); if (!view) return;
-    var nav = view.querySelector('.portal-nav'); if (!nav) return;
-    var w = $('rd-welcome');
-    if (!w) {
-      w = document.createElement('div'); w.id = 'rd-welcome'; view.insertBefore(w, nav);
-      var sv = $('portal-services'), grid = sv && sv.querySelector('.portal-grid');
-      if (grid) {
-        var s = document.createElement('input'); s.className = 'rd-psearch'; s.placeholder = '🔍 Найти услугу: паспорт, права, лицензия…';
-        s.addEventListener('input', function () {
-          var q = s.value.trim().toLowerCase();
-          grid.querySelectorAll('.portal-card').forEach(function (c) { c.classList.toggle('rd-hide', !!q && c.textContent.toLowerCase().indexOf(q) < 0); });
-        });
-        sv.insertBefore(s, grid);
-      }
-    }
-    var u = window.currentUser, html;
-    if (u) html = '<div><div class="w-hi">Привет, ' + esc(u.username) + '!</div><div class="w-sub">' + esc(u.role || 'Пользователь') + (u.faction ? ' · ' + esc(u.faction) : '') + (window._rdPend != null ? ' · На рассмотрении: <b style="color:var(--cyan)">' + window._rdPend + '</b>' : '') + '</div></div><div class="w-btns"><button class="btn-primary" onclick="switchPortal(\'mydocs\')">📄 Мои документы</button><button class="btn-primary" onclick="navigateTo(\'profile\')">👤 Профиль</button></div>';
-    else html = '<div><div class="w-hi">Городской Портал</div><div class="w-sub">Войдите, чтобы оформлять документы и подавать заявления</div></div><div class="w-btns"><button class="btn-primary" onclick="openModal(\'auth\')">🔑 Войти</button></div>';
-    if (w.dataset.h !== html) { w.dataset.h = html; w.innerHTML = html; }
-  }
-
-  function profile() {
-    var pu = $('profile-user'); if (!pu) return;
-    var card = pu.querySelector('.profile-card'); if (!card) return;
-    var box = $('rd-complete');
-    if (!box) { box = document.createElement('div'); box.id = 'rd-complete'; card.insertBefore(box, card.querySelector('.profile-row') || null); }
-    var img = $('profile-avatar-img'), bio = $('profile-bio-input'), ds = $('profile-discord-id');
-    var steps = [
-      [!!(img && img.style.display !== 'none' && img.getAttribute('src')), 'добавьте фото'],
-      [!!(bio && bio.value.trim()), 'расскажите о себе'],
-      [!!(ds && ds.value.trim()), 'укажите Discord']
-    ];
-    var done = steps.filter(function (s) { return s[0]; }).length, pct = Math.round((done + 1) / (steps.length + 1) * 100);
-    var left = steps.filter(function (s) { return !s[0]; }).map(function (s) { return s[1]; });
-    var html = '<div class="c-top"><span>ПРОФИЛЬ ЗАПОЛНЕН</span><b>' + pct + '%</b></div><div class="c-bar"><div class="c-fill" style="width:' + pct + '%"></div></div>' + (left.length ? '<div class="c-hint">Осталось: ' + left.join(', ') + '</div>' : '<div class="c-hint">Всё заполнено 🎉</div>');
-    if (box.dataset.h !== html) { box.dataset.h = html; box.innerHTML = html; }
-  }
-
-  function tick() { try { portal(); profile(); } catch (e) {} }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
-  setInterval(tick, 1500);
-})();
-
 /* ===== v2: разметка профиля по блокам + быстрый старт на главной ===== */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  function tagProfile() {
-    var pu = $('profile-user'); if (!pu) return;
-    Array.prototype.forEach.call(pu.children, function (c) {
-      var t = c.textContent.slice(0, 40);
-      if (c.classList.contains('profile-card')) {
-        if (t.indexOf('Быстрые действия') >= 0) c.classList.add('rd-quick');
-        else if (t.indexOf('Цвет темы') >= 0) c.classList.add('rd-theme');
-        else if (t.indexOf('Сменить пароль') >= 0) c.classList.add('rd-pass');
-      } else if (c.tagName === 'BUTTON' && t.indexOf('Выйти') >= 0) c.classList.add('rd-logout');
-    });
-  }
   function quickStart() {
     var tab = $('tab-main'), hero = tab && tab.querySelector('.hero'); if (!hero) return;
     var box = $('rd-quick-start');
@@ -1545,7 +1323,7 @@ select option,select optgroup{background:#0f172a;color:#fff}
     var html = t.map(function (x) { return '<button class="rd-qs" onclick="' + x[3] + '"><i>' + x[0] + '</i><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span></button>'; }).join('');
     if (box.dataset.h !== html) { box.dataset.h = html; box.innerHTML = html; }
   }
-  function tick() { try { tagProfile(); quickStart(); } catch (e) {} }
+  function tick() { try { quickStart(); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
   setInterval(tick, 1500);
 })();
@@ -1555,44 +1333,6 @@ select option,select optgroup{background:#0f172a;color:#fff}
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var store = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
-
-  /* ---------- ПРОФИЛЬ ---------- */
-  function profileTabs() {
-    var pu = $('profile-user'); if (!pu) return;
-    var card = pu.querySelector(':scope>.profile-card');
-    if (!$('rd-cover') && card && card.firstElementChild && card.querySelector('.profile-avatar-big')) {
-      var cover = document.createElement('div'); cover.id = 'rd-cover';
-      cover.innerHTML = '<div class="cv-banner"></div><div class="cv-body"><div class="cv-id"></div></div>';
-      var body = cover.querySelector('.cv-body');
-      cover.querySelector('.cv-id').appendChild(card.firstElementChild);          // аватар + ник + бейджи (id сохраняются)
-      var st = pu.querySelector(':scope>.profile-stats-grid'); if (st) body.appendChild(st);
-      pu.insertBefore(cover, pu.firstChild);
-      var bar = document.createElement('div'); bar.id = 'rd-ptabs'; pu.insertBefore(bar, cover.nextSibling);
-      pu.dataset.active = store('nrp_ptab') || 'overview';
-    }
-    if (!$('rd-cover')) return;
-    Array.prototype.forEach.call(pu.children, function (c) {
-      if (c.id === 'rd-cover' || c.id === 'rd-ptabs') return;
-      var id = c.id || '', sec = 'overview';
-      if (id === 'owner-panel' || id === 'admin-hub' || id.indexOf('admin-') === 0) sec = 'admin';
-      else if (c.classList.contains('rd-quick')) sec = 'actions';
-      else if (c.classList.contains('rd-theme') || c.classList.contains('rd-pass') || c.classList.contains('rd-logout')) sec = 'settings';
-      if (c.dataset.sec !== sec) c.dataset.sec = sec;
-    });
-    var hub = $('admin-hub'), hasAdmin = !!hub && hub.style.display !== 'none';
-    var tabs = [['overview', '📋 Обзор'], ['actions', '⚡ Действия'], ['settings', '⚙️ Настройки']];
-    if (hasAdmin) tabs.push(['admin', '🛡️ Управление']);
-    if (pu.dataset.active === 'admin' && !hasAdmin) pu.dataset.active = 'overview';
-    var key = tabs.map(function (t) { return t[0]; }).join() + pu.dataset.active, bar2 = $('rd-ptabs');
-    if (bar2 && bar2.dataset.k !== key) {
-      bar2.dataset.k = key; bar2.innerHTML = '';
-      tabs.forEach(function (t) {
-        var b = document.createElement('button'); b.className = 'ah-chip' + (pu.dataset.active === t[0] ? ' on' : ''); b.textContent = t[1];
-        b.onclick = function () { pu.dataset.active = t[0]; store('nrp_ptab', t[0]); profileTabs(); };
-        bar2.appendChild(b);
-      });
-    }
-  }
 
   /* ---------- ГЛАВНАЯ ---------- */
   var newsAt = 0;
@@ -1624,36 +1364,7 @@ select option,select optgroup{background:#0f172a;color:#fff}
     }
   }
 
-  /* ---------- ПОРТАЛ: категории и счётчик заявок ---------- */
-  var CAT = { passport: 'Документы', medbook: 'Документы', license: 'Документы', 'driving-license': 'Документы', 'faction-join': 'Государство', government: 'Государство', complaint: 'Государство', praise: 'Государство', court: 'Суд', lawyer: 'Суд', home: 'Имущество', credit: 'Имущество', 'opg-mafia': 'Криминал' };
-  var curCat = 'Все', myAt = 0, myId = null;
-  function portalExtras() {
-    var sv = $('portal-services'), grid = sv && sv.querySelector('.portal-grid'); if (!grid) return;
-    if (!$('rd-pcats')) {
-      var bar = document.createElement('div'); bar.id = 'rd-pcats';
-      ['Все', 'Документы', 'Государство', 'Суд', 'Имущество', 'Криминал'].forEach(function (c) {
-        var b = document.createElement('button'); b.className = 'ah-chip' + (c === 'Все' ? ' on' : ''); b.textContent = c;
-        b.onclick = function () { curCat = c; Array.prototype.forEach.call(bar.children, function (x) { x.classList.toggle('on', x === b); }); applyCat(grid); };
-        bar.appendChild(b);
-      });
-      sv.insertBefore(bar, grid);
-    }
-    applyCat(grid);
-    var u = window.currentUser;
-    if (u && typeof db === 'function' && (myId !== u.id || Date.now() - myAt > 60000)) {
-      myId = u.id; myAt = Date.now();
-      db('requests?user_id=eq.' + u.id + '&status=eq.pending&select=id').then(function (r) { window._rdPend = r.length; }).catch(function () {});
-    }
-    if (!u) window._rdPend = null;
-  }
-  function applyCat(grid) {
-    grid.querySelectorAll('.portal-card').forEach(function (c) {
-      var k = c.getAttribute('data-flag-service'), cat = CAT[k] || 'Другое';
-      c.classList.toggle('rd-hide-cat', curCat !== 'Все' && cat !== curCat);
-    });
-  }
-
-  function tick() { try { profileTabs(); mainExtras(); portalExtras(); } catch (e) {} }
+  function tick() { try { mainExtras(); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
   setInterval(tick, 1200);
 })();
@@ -1708,15 +1419,7 @@ select option,select optgroup{background:#0f172a;color:#fff}
     cont.appendChild(st); cont.appendChild(faq);      // «Как начать» и вопросы — в самом низу  // фракции выше, справочные блоки ниже
   }
 
-  function help() {
-    var nav = document.querySelector('#portal-main-view .portal-nav');
-    if (nav && !nav.querySelector('.rd-help')) {
-      var a = document.createElement('a'); a.className = 'rd-help'; a.href = DISCORD; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '💬 Нужна помощь? Discord';
-      nav.appendChild(a);
-    }
-  }
-
-  function tick() { try { live(); directory(); order(); help(); } catch (e) {} }
+  function tick() { try { live(); directory(); order(); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
   setInterval(tick, 1200);
 })();
@@ -1978,6 +1681,8 @@ select option,select optgroup{background:#0f172a;color:#fff}
   setTimeout(tick, 300);
 })();
 </script>
+<script src="flags_ui.js"></script>
+<script src="portal_profile.js"></script>
 <script src="bank.js"></script>
 </body>
 </html>
