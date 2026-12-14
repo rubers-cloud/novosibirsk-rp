@@ -23,6 +23,9 @@
         card_fee: ['💳', 'Выпуск карты'], contract_out: ['🏠', 'Договор / аренда'], contract_in: ['🏠', 'Доход по договору'], admin_add: ['➕', 'Начисление банка'], admin_remove: ['➖', 'Списание банка'], bonus: ['🎁', 'Бонус']
     };
 
+    // Проверка «функция включена в Управлении разделами» (владелец обходит)
+    function gate(key) { return typeof window.canUseFeature === 'function' ? window.canUseFeature(key) : true; }
+
     // ── запросы ────────────────────────────────────────────────────────────
     async function api(action, payload) {
         var res = await fetch(SUPABASE_URL + '/functions/v1/site-bank', {
@@ -140,10 +143,11 @@
     function contractsHtml(s, staff) {
         var me = s.user.id, list = s.contracts || [];
         var head = staff ? '' : '<div class="bk-note">Аренда или счёт за дом: одна сторона предлагает договор, другая <b>подписывает</b> его — и деньги дальше списываются с карты сами. Первый платёж проходит в момент подписания.</div>' +
-            '<div class="bk-actions wrap"><button class="bk-btn go" data-act="contract-new">➕ Новый договор</button>' + (S && S.gov ? '<button class="bk-btn ghost" data-act="contract-gov">🏛️ Выставить счёт игроку</button>' : '') + '</div>';
+            '<div class="bk-actions wrap"><button class="bk-btn go" data-act="contract-new">➕ Новый договор</button><button class="bk-btn" data-act="utility-new">🏙️ Коммуналка (договор с городом)</button>' + (S && S.gov ? '<button class="bk-btn ghost" data-act="contract-gov">🏛️ Выставить счёт игроку</button>' : '') + '</div>';
         if (!list.length) return head + '<div class="bk-empty">Договоров пока нет</div>';
         return head + list.map(function (c) {
             var st = ctStatus(c.status), days = Math.round(c.interval_hours / 24 * 10) / 10, acts = '';
+            if (c.status === 'pending' && c.needs_owner) st = ['Ждёт решения владельца', 'mute'];
             var role = staff ? '' : (c.payer_id === me ? '<span class="bk-tag mute">Вы платите</span>' : (c.payee_id === me ? '<span class="bk-tag ok">Вам платят</span>' : ''));
             if (staff) { if (c.status === 'pending' || c.status === 'active') acts = '<button class="bk-mini red" data-act="s-ct-cancel" data-id="' + c.id + '">Расторгнуть</button>'; }
             else if (c.status === 'pending' && c.signer_id === me) acts = '<button class="bk-mini go" data-act="ct-sign" data-id="' + c.id + '">✍️ Подписать</button><button class="bk-mini red" data-act="ct-decline" data-id="' + c.id + '">Отклонить</button>';
@@ -182,6 +186,7 @@
     function renderStaffShell() {
         if (!S || !S.staff) { $('bank-staff').innerHTML = ''; return; }
         $('bank-staff').innerHTML = '<div class="bk-staff"><div class="bk-staff-h"><span>🛡️ Панель банка</span><small>найдите игрока — и управляйте его счётом</small></div>' +
+            '<div id="bk-uq-wrap">' + utilityQueueHtml() + '</div>' +
             '<div class="bk-search"><input id="bk-q" placeholder="🔍 Ник игрока (или нажмите, чтобы увидеть список)" autocomplete="off"></div>' +
             '<div id="bk-results"></div><div id="bk-manage"></div>' +
             '<details class="bk-tools"><summary>🧰 Инструменты банка</summary><div class="bk-tools-row">' +
@@ -229,6 +234,7 @@
             S = await api('me');
             renderMe();
             if (!$('bk-q')) renderStaffShell();
+            else if ($('bk-uq-wrap')) $('bk-uq-wrap').innerHTML = utilityQueueHtml();
         } catch (e) { if (!silent) $('bank-me').innerHTML = '<div class="bk-alert">Не удалось загрузить банк: ' + esc(e.message) + '<br><small>Проверьте, что функция site-bank задеплоена и SQL 05_bank.sql выполнен.</small></div>'; }
         busy = false;
     }
@@ -256,6 +262,8 @@
         var act = t.dataset.act, id = t.dataset.id;
         var after = async function () { await load(true); await refreshStaff(); };
 
+        var GATES = { transfer: 'bank-transfer', loan: 'bank-loan', 'card-buy': 'bank-card', buy: 'bank-property', 'contract-new': 'bank-contract', 'utility-new': 'utility' };
+        if (GATES[act] && !gate(GATES[act])) return;
         if (act === 'panel') { panel = t.dataset.p; renderMe(); }
         else if (act === 'copy') { try { navigator.clipboard.writeText(t.dataset.v); toast('Номер счёта скопирован'); } catch (x) {} }
         else if (act === 'transfer') {
@@ -297,6 +305,9 @@
             document.querySelectorAll('.bk-tier-opt').forEach(function (el) { el.onclick = function () { document.querySelectorAll('.bk-tier-opt').forEach(function (x) { x.classList.remove('on'); }); el.classList.add('on'); }; });
         }
 
+        else if (act === 'utility-new') openUtility();
+        else if (act === 'u-approve') { if (confirm('Одобрить договор? С игрока сразу спишется первый платёж.')) run(function () { return api('utilityApprove', { id: id }); }, 'Договор одобрен').then(refreshAll); }
+        else if (act === 'u-decline') { var why = prompt('Причина отказа (необязательно):', ''); if (why !== null) run(function () { return api('utilityDecline', { id: id, reason: why }); }, 'Заявка отклонена').then(refreshAll); }
         else if (act === 'contract-new') openContractNew(t.dataset.prop);
         else if (act === 'contract-gov') openContractGov(staffView && $('bk-manage') && $('bk-manage').contains(t) ? staffView.user.username : '');
         else if (act === 'ct-sign') openContractSign(id);
@@ -363,10 +374,14 @@
                     f('loan_rate', 'Ставка по кредиту, %', c.loan_rate) + f('loan_max', 'Максимум долга на игрока, €', c.loan_max) + f('loan_max_active', 'Активных кредитов, макс.', c.loan_max_active) + f('loan_interval_hours', 'Платёж по кредиту — раз в N часов', c.loan_interval_hours) + f('loan_max_missed', 'Пропусков до «просрочен»', c.loan_max_missed) + f('sell_back_percent', 'Выкуп недвижимости, %', c.sell_back_percent) +
                     '<label style="margin-top:12px;color:#fbbf24">Типы карт: цена, лимит перевода, надбавка к зарплате</label>' +
                     ['classic', 'gold', 'platinum'].map(function (k) { var t = (c.card_tiers || {})[k] || {}; return '<div class="bk-tier-cfg"><b>' + TIER[k][2] + '</b><input id="cfg-t-' + k + '-price" type="number" min="0" step="1" placeholder="цена €" value="' + (t.price == null ? '' : t.price) + '"><input id="cfg-t-' + k + '-lim" type="number" min="0" step="1" placeholder="лимит €" value="' + (t.transfer_limit == null ? '' : t.transfer_limit) + '"><input id="cfg-t-' + k + '-bon" type="number" min="0" step="1" placeholder="+% зарплата" value="' + (t.salary_bonus == null ? '' : t.salary_bonus) + '"></div>'; }).join('') +
+                    '<label style="margin-top:12px;color:#fbbf24">Коммуналка (договор с городом)</label>' + f('utility_days', 'Период списания, дней', c.utility_days) +
+                    '<label>Услуги и цены за период (по строке: Название=сумма)</label><textarea id="cfg-util" rows="5">' + (c.utilities || []).map(function (u) { return u.title + '=' + u.amount; }).join('\n') + '</textarea>' +
                     '<label>Зарплата по фракциям, € (по строке: Фракция=сумма)</label><textarea id="cfg-fac" rows="7">' + Object.keys(fac).map(function (k) { return k + '=' + fac[k]; }).join('\n') + '</textarea>',
                     async function () {
                         var cfg = {}; ['start_balance', 'salary_base', 'salary_interval_hours', 'loan_rate', 'loan_max', 'loan_max_active', 'loan_interval_hours', 'loan_max_missed', 'sell_back_percent'].forEach(function (k) { cfg[k] = val('cfg-' + k); });
                         cfg.card_tiers = {}; ['classic', 'gold', 'platinum'].forEach(function (k) { cfg.card_tiers[k] = { price: val('cfg-t-' + k + '-price'), transfer_limit: val('cfg-t-' + k + '-lim'), salary_bonus: val('cfg-t-' + k + '-bon') }; });
+                        cfg.utility_days = val('cfg-utility_days');
+                        cfg.utilities = []; $('cfg-util').value.split('\n').forEach(function (ln) { var i = ln.lastIndexOf('='); if (i > 0 && !isNaN(Number(ln.slice(i + 1))) && ln.slice(i + 1).trim() !== '') cfg.utilities.push({ title: ln.slice(0, i).trim(), amount: Number(ln.slice(i + 1)) }); });
                         cfg.salary_by_faction = {}; $('cfg-fac').value.split('\n').forEach(function (ln) { var i = ln.lastIndexOf('='); if (i > 0 && ln.slice(i + 1).trim() !== '' && !isNaN(Number(ln.slice(i + 1)))) cfg.salary_by_faction[ln.slice(0, i).trim()] = Number(ln.slice(i + 1)); });
                         var r = await run(function () { return api('staffConfig', { config: cfg }); }, 'Настройки сохранены'); if (!r) return false; await after();
                     }, 'Сохранить');
@@ -421,6 +436,38 @@
             async function () {
                 var r = await run(function () { return api('contractSign', { id: id, signature: val('bk-f-sign') }); }, 'Договор подписан — автоплатёж включён'); if (!r) return false; await refreshAll();
             }, 'Подписать');
+    }
+
+    function openUtility() {
+        if (!S) return;
+        var cfg = S.config || {}, tariffs = cfg.utilities || [], days = cfg.utility_days || 7;
+        if (!tariffs.length) return toast('Тарифы на коммуналку пока не заданы — обратитесь к Владельцу', false);
+        var propOpts = '<option value="">— без привязки к дому —</option>' + (S.owned || []).map(function (p) { return '<option value="' + p.id + '">' + esc(p.emoji + ' ' + p.title) + '</option>'; }).join('');
+        var list = tariffs.map(function (t, i) { return '<label class="bk-util"><input type="checkbox" class="bk-u-chk" data-t="' + esc(t.title) + '" data-a="' + Number(t.amount) + '" checked><span>' + esc(t.title) + '</span><b>' + fmt(t.amount) + '</b></label>'; }).join('');
+        modal('🏙️ Договор с городом: коммуналка',
+            '<div class="bk-note">Вы подаёте заявку, <b>Владелец города</b> её рассматривает. После одобрения сразу списывается первый платёж, дальше — автоматически раз в <b>' + days + '</b> дн. с вашей карты. Расторгнуть можно в любой момент.</div>' +
+            '<label>Дом</label><select id="bk-f-prop">' + propOpts + '</select>' +
+            '<label>Услуги</label><div class="bk-util-list">' + list + '</div>' +
+            '<div class="bk-util-sum">Итого за ' + days + ' дн.: <b id="bk-u-sum"></b></div>' +
+            '<label>Подпись — введите свой ник: ' + esc(S.user.username) + '</label><input id="bk-f-sign" placeholder="' + esc(S.user.username) + '" autocomplete="off">',
+            async function () {
+                var chosen = Array.prototype.map.call(document.querySelectorAll('.bk-u-chk:checked'), function (x) { return x.dataset.t; });
+                var r = await run(function () { return api('utilityRequest', { services: chosen, propertyId: val('bk-f-prop'), signature: val('bk-f-sign') }); }, 'Заявка отправлена Владельцу — ждите решения');
+                if (!r) return false; panel = 'contracts'; await refreshAll();
+            }, 'Подписать и отправить');
+        var sum = function () { var t = 0; document.querySelectorAll('.bk-u-chk:checked').forEach(function (x) { t += Number(x.dataset.a); }); $('bk-u-sum').textContent = fmt(t); };
+        document.querySelectorAll('.bk-u-chk').forEach(function (x) { x.onchange = sum; }); sum();
+    }
+    window.NRPBank = { openUtility: function () { if (!window.currentUser) { try { openModal('auth'); } catch (e) {} return; } try { navigateTo('bank'); } catch (e) {} var go = function () { if (S) { panel = 'contracts'; renderMe(); if (gate('utility')) openUtility(); } else setTimeout(go, 400); }; setTimeout(go, 300); } };
+
+    function utilityQueueHtml() {
+        var q = (S && S.utilityQueue) || [];
+        if (!q.length) return '';
+        return '<div class="bk-uq"><div class="bk-uq-h">🏙️ Заявки на коммуналку (' + q.length + ')' + (S.owner ? '' : ' <small>— решает Владелец</small>') + '</div>' + q.map(function (c) {
+            var days = Math.round(c.interval_hours / 24 * 10) / 10;
+            return '<div class="bk-uq-r"><div><b>' + esc(c.payer) + '</b> · ' + esc(c.title) + '<small>' + fmt(c.amount) + ' раз в ' + days + ' дн. · подпись: ' + esc(c.signature || '—') + ' · ' + dt(c.created_at) + '</small></div>' +
+                (S.owner ? '<div class="bk-uq-a"><button class="bk-mini go" data-act="u-approve" data-id="' + c.id + '">✅ Одобрить</button><button class="bk-mini red" data-act="u-decline" data-id="' + c.id + '">❌ Отклонить</button></div>' : '') + '</div>';
+        }).join('') + '</div>';
     }
 
     // ── подключение к сайту ────────────────────────────────────────────────
