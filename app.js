@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════
-//  NOVOSIBIRSK RP — app.js v5.0 (банк, правила с датой, права админа, чат v2)
+//  NOVOSIBIRSK RP — app.js v6.0 (банк, управление разделами с таймерами, новый Портал/Профиль)
 // ═══════════════════════════════════════════════
 
 const SUPABASE_URL = "https://aygqlldisjyeljgmwmec.supabase.co";
@@ -484,21 +484,45 @@ window.closeServerLiveBanner = function() {
 function flagStatus(v) {
     if (v === true || v === undefined || v === null) return 'on';
     if (v === false) return 'off';
+    if (typeof v === 'object') {
+        // отключение «на время»: {s:'maintenance', from:'ISO', until:'ISO'} — вне окна времени раздел работает как обычно
+        const now = Date.now();
+        if (v.from && now < new Date(v.from).getTime()) return 'on';
+        if (v.until && now >= new Date(v.until).getTime()) return 'on';
+        return v.s || 'on';
+    }
     return v;
 }
-const TAB_LABELS = { main:'Главная', portal:'Городской портал', rules:'Правила', profile:'Профиль' };
+// «сырая» запись (с таймером) для раздела/услуги — нужна, чтобы показать «откроется в …»
+function flagEntry(kind, key) {
+    const f = window.siteFlags || DEFAULT_SITE_FLAGS;
+    return f[kind] ? f[kind][key] : undefined;
+}
+function fmtUntil(iso) {
+    try { return new Date(iso).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }); } catch(e) { return ''; }
+}
+// Человекочитаемые названия для заглушек «Скоро/Техработы» (кроме карточек портала, у которых есть заголовок)
+window.FLAG_LABELS = {
+    portal:'Городской портал', rules:'Правила', news:'Новости', chat:'Чаты', bank:'Банк', profile:'Профиль',
+    'bank-transfer':'Банк: переводы', 'bank-loan':'Банк: кредиты', 'bank-card':'Банк: заказ карт', 'bank-property':'Банк: недвижимость', 'bank-contract':'Банк: договоры',
+    utility:'Коммуналка (договор с городом)', team:'Блок «Команда»'
+};
+const TAB_LABELS = { main:'Главная', portal:'Городской портал', rules:'Правила', news:'Новости', chat:'Чаты', bank:'Банк', profile:'Профиль' };
 
 window.showServiceStatus = function(status, key) {
     const cardTitle = document.querySelector(`[data-flag-service="${key}"] .portal-title`);
-    const label = cardTitle ? cardTitle.textContent.trim() : (TAB_LABELS[key] || key);
+    const label = (window.FLAG_LABELS && window.FLAG_LABELS[key]) || (cardTitle ? cardTitle.textContent.trim() : (TAB_LABELS[key] || key));
     const f = window.siteFlags || DEFAULT_SITE_FLAGS;
     const templates = f.statusMessages || DEFAULT_SITE_FLAGS.statusMessages;
     const template = status === 'maintenance'
         ? (templates.maintenance || DEFAULT_SITE_FLAGS.statusMessages.maintenance)
         : (templates.soon || DEFAULT_SITE_FLAGS.statusMessages.soon);
+    // если отключение «на время» — показываем, когда раздел снова заработает
+    const entry = (f.tabs && f.tabs[key] !== undefined && typeof f.tabs[key] === 'object') ? f.tabs[key] : (f.services ? f.services[key] : undefined);
+    const until = entry && typeof entry === 'object' && entry.until ? `\n\n⏰ Заработает примерно: ${fmtUntil(entry.until)}` : '';
     const info = status === 'maintenance'
-        ? { icon:'🛠️', title:'Закрыто по техническим причинам', desc: template.replace(/\{name\}/g, label) }
-        : { icon:'🚧', title:'Скоро!', desc: template.replace(/\{name\}/g, label) };
+        ? { icon:'🛠️', title:'Закрыто по техническим причинам', desc: template.replace(/\{name\}/g, label) + until }
+        : { icon:'🚧', title:'Скоро!', desc: template.replace(/\{name\}/g, label) + until };
     const el = document.getElementById('fullscreen-cs');
     if (!el) return;
     const iconEl  = document.getElementById('fs-cs-icon');
@@ -510,12 +534,14 @@ window.showServiceStatus = function(status, key) {
     el.classList.add('open');
 };
 
+setInterval(() => { try { applySiteFlags(); renderMaintenanceOverlay(); if (window.renderFlagsCountdown) window.renderFlagsCountdown(); } catch(e) {} }, 20000);
+
 function applySiteFlags() {
     const f = window.siteFlags || DEFAULT_SITE_FLAGS;
     document.querySelectorAll('.nav-btn[data-flag-tab], .mobile-nav-btn[data-flag-tab]').forEach(el => {
         const key = el.dataset.flagTab;
         const status = flagStatus(f.tabs ? f.tabs[key] : undefined);
-        el.style.display = status === 'off' ? 'none' : '';
+        el.style.display = (status === 'off' && !isOwner(window.currentUser)) ? 'none' : '';
     });
     document.querySelectorAll('[data-flag-service]:not(select)').forEach(el => {
         const key = el.dataset.flagService;
@@ -804,10 +830,11 @@ function renderMaintenanceOverlay() {
     const overlay = document.getElementById('maintenance-overlay');
     if (!overlay) return;
     const bypass = isOwner(window.currentUser);
-    if (m.active === true && !bypass) {
+    const expired = m.until && Date.now() >= new Date(m.until).getTime();   // «на время» истекло — сайт снова открыт
+    if (m.active === true && !expired && !bypass) {
         overlay.style.display = 'flex';
         const textEl = document.getElementById('maintenance-overlay-text');
-        if (textEl) textEl.textContent = m.message || DEFAULT_SITE_FLAGS.maintenance.message;
+        if (textEl) textEl.textContent = (m.message || DEFAULT_SITE_FLAGS.maintenance.message) + (m.until ? '\n\n⏰ Вернёмся примерно: ' + fmtUntil(m.until) : '');
     } else {
         overlay.style.display = 'none';
     }
@@ -1168,7 +1195,7 @@ window.loadCriminalCounters = async function() {
 const MODAL_TO_SERVICE_KEY = {
     passport:'passport', medbook:'medbook', license:'license', 'driving-license':'driving-license',
     'faction-join':'faction-join', court:'court', government:'government', lawyer:'lawyer',
-    home:'home', credit:'credit',
+    home:'home', credit:'credit', utility:'utility',
     'opg-create':'opg-mafia', 'opg-join':'opg-mafia', 'mafia-create':'opg-mafia', 'mafia-join':'opg-mafia'
 };
 const APPEAL_TYPE_TO_SERVICE_KEY = {
@@ -1177,6 +1204,9 @@ const APPEAL_TYPE_TO_SERVICE_KEY = {
     'Жалоба': 'complaint',
     'Похвала': 'praise'
 };
+
+// Универсальная проверка «можно ли сейчас пользоваться функцией» (используют банк и другие модули)
+window.canUseFeature = function(key) { return canOpenGatedModal(key); };
 
 // Возвращает true, если форму можно открыть (статус «Включено» или пользователь — владелец).
 // Если нельзя — сама показывает нужное сообщение и возвращает false.
@@ -1799,12 +1829,7 @@ function showOwnerPanelIfNeeded() {
 
 function syncOwnerCheckboxes() {
     const f = window.siteFlags || DEFAULT_SITE_FLAGS;
-    document.querySelectorAll('#owner-toggle-tabs select[data-flag-tab]').forEach(sel => {
-        sel.value = flagStatus(f.tabs ? f.tabs[sel.dataset.flagTab] : undefined);
-    });
-    document.querySelectorAll('#owner-panel select[data-flag-service]').forEach(sel => {
-        sel.value = flagStatus(f.services ? f.services[sel.dataset.flagService] : undefined);
-    });
+    if (window.renderFlagsUi) window.renderFlagsUi();
     const regCb = document.getElementById('owner-toggle-registration');
     if (regCb) regCb.checked = f.registration_open !== false;
     const loginCb = document.getElementById('owner-toggle-login');
@@ -1832,10 +1857,9 @@ function fillMaintenanceAdminForm() {
 
 window.saveOwnerSettings = async function() {
     if (!isOwner(window.currentUser)) return notify('Нет доступа', false);
-    const tabs = {};
-    document.querySelectorAll('#owner-toggle-tabs select[data-flag-tab]').forEach(sel => { tabs[sel.dataset.flagTab] = sel.value; });
-    const services = {};
-    document.querySelectorAll('#owner-panel select[data-flag-service]').forEach(sel => { services[sel.dataset.flagService] = sel.value; });
+    const collected = window.collectFlagsUi ? window.collectFlagsUi() : null;
+    const tabs = collected ? collected.tabs : Object.assign({}, (window.siteFlags || {}).tabs);
+    const services = collected ? collected.services : Object.assign({}, (window.siteFlags || {}).services);
     const registration_open = document.getElementById('owner-toggle-registration')?.checked !== false;
     const login_enabled = document.getElementById('owner-toggle-login')?.checked !== false;
     const webhooks_enabled = document.getElementById('owner-toggle-webhooks')?.checked !== false;
@@ -1885,7 +1909,8 @@ window.toggleMaintenanceMode = async function() {
         if (!sure) return;
     }
     const message = document.getElementById('maintenance-message')?.value.trim() || DEFAULT_SITE_FLAGS.maintenance.message;
-    const maintenance = { active: turningOn, message };
+    const mins = Number(document.getElementById('maintenance-duration')?.value || 0);
+    const maintenance = { active: turningOn, message, until: (turningOn && mins > 0) ? new Date(Date.now() + mins * 60000).toISOString() : null };
     const prevFlags = window.siteFlags;
     const flags = Object.assign({}, window.siteFlags, { maintenance });
     try {
