@@ -235,7 +235,7 @@
             renderMe();
             if (!$('bk-q')) renderStaffShell();
             else if ($('bk-uq-wrap')) $('bk-uq-wrap').innerHTML = utilityQueueHtml();
-        } catch (e) { if (!silent) $('bank-me').innerHTML = '<div class="bk-alert">Не удалось загрузить банк: ' + esc(e.message) + '<br><small>Проверьте, что функция site-bank задеплоена и SQL 05_bank.sql выполнен.</small></div>'; }
+        } catch (e) { if (!silent) $('bank-me').innerHTML = '<div class="bk-alert">Не удалось загрузить банк: ' + esc(e.message) + '<br><small>Проверьте, что функция site-bank задеплоена и в Supabase по порядку выполнены SQL 05, 06, 07, 08 и 09 (09_utility.sql добавляет колонку needs_owner).</small></div>'; }
         busy = false;
     }
     function applyAuth() {
@@ -458,7 +458,19 @@
         var sum = function () { var t = 0; document.querySelectorAll('.bk-u-chk:checked').forEach(function (x) { t += Number(x.dataset.a); }); $('bk-u-sum').textContent = fmt(t); };
         document.querySelectorAll('.bk-u-chk').forEach(function (x) { x.onchange = sum; }); sum();
     }
-    window.NRPBank = { openUtility: function () { if (!window.currentUser) { try { openModal('auth'); } catch (e) {} return; } try { navigateTo('bank'); } catch (e) {} var go = function () { if (S) { panel = 'contracts'; renderMe(); if (gate('utility')) openUtility(); } else setTimeout(go, 400); }; setTimeout(go, 300); } };
+    window.NRPBank = {
+        // открыть банковский профиль игрока в панели банка (вызывается из admin_user.js)
+        openStaffUser: function (id) {
+            if (!window.currentUser) return;
+            try { navigateTo('bank'); } catch (e) {}
+            var tries = 0;
+            var go = function () {
+                if (S && S.staff && $('bk-manage')) openStaff(Number(id));
+                else if (++tries < 25) setTimeout(go, 400);
+            };
+            setTimeout(go, 300);
+        },
+        openUtility: function () { if (!window.currentUser) { try { openModal('auth'); } catch (e) {} return; } try { navigateTo('bank'); } catch (e) {} var go = function () { if (S) { panel = 'contracts'; renderMe(); if (gate('utility')) openUtility(); } else setTimeout(go, 400); }; setTimeout(go, 300); } };
 
     function utilityQueueHtml() {
         var q = (S && S.utilityQueue) || [];
