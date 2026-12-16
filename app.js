@@ -214,21 +214,45 @@ const DEFAULT_SITE_FLAGS = {
 };
 window.siteFlags = DEFAULT_SITE_FLAGS;
 
+function mergeSiteFlags(flags) {
+    flags = flags || {};
+    return Object.assign({}, DEFAULT_SITE_FLAGS, flags, {
+        tabs: Object.assign({}, DEFAULT_SITE_FLAGS.tabs, flags.tabs || {}),
+        services: Object.assign({}, DEFAULT_SITE_FLAGS.services, flags.services || {}),
+        banner: Object.assign({}, DEFAULT_SITE_FLAGS.banner, flags.banner || {}),
+        serverBanner: Object.assign({}, DEFAULT_SITE_FLAGS.serverBanner, flags.serverBanner || {}),
+        maintenance: Object.assign({}, DEFAULT_SITE_FLAGS.maintenance, flags.maintenance || {}),
+        customToggles: Array.isArray(flags.customToggles) ? flags.customToggles : [],
+        poll: Object.assign({}, DEFAULT_SITE_FLAGS.poll, flags.poll || {}),
+        statusMessages: Object.assign({}, DEFAULT_SITE_FLAGS.statusMessages, flags.statusMessages || {})
+    });
+}
+
+// Тихое обновление настроек каждые 30 секунд — чтобы баннеры, «Скоро»/«Техработы» и остановка сайта
+// появлялись у посетителей БЕЗ перезагрузки страницы (раньше настройки читались один раз при заходе).
+async function refreshSiteFlagsQuiet() {
+    if (document.hidden) return;
+    try {
+        const rows = await db('site_settings?key=eq.site_flags&select=value');
+        if (!Array.isArray(rows) || !rows[0] || !rows[0].value) return;
+        const merged = mergeSiteFlags(rows[0].value);
+        if (JSON.stringify(merged) === JSON.stringify(window.siteFlags)) return;
+        window.siteFlags = merged;
+        applySiteFlags();
+        renderUpdateBanner();
+        renderServerLiveBanner();
+        renderMaintenanceOverlay();
+        renderStatusBoard();
+    } catch (e) { /* без шума: попробуем в следующий раз */ }
+}
+setInterval(refreshSiteFlagsQuiet, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshSiteFlagsQuiet(); });
+
 async function loadSiteSettings() {
     try {
         const rows = await db('site_settings?key=eq.site_flags&select=value');
         if (Array.isArray(rows) && rows[0] && rows[0].value) {
-            const flags = rows[0].value;
-            window.siteFlags = Object.assign({}, DEFAULT_SITE_FLAGS, flags, {
-                tabs: Object.assign({}, DEFAULT_SITE_FLAGS.tabs, flags.tabs || {}),
-                services: Object.assign({}, DEFAULT_SITE_FLAGS.services, flags.services || {}),
-                banner: Object.assign({}, DEFAULT_SITE_FLAGS.banner, flags.banner || {}),
-                serverBanner: Object.assign({}, DEFAULT_SITE_FLAGS.serverBanner, flags.serverBanner || {}),
-                maintenance: Object.assign({}, DEFAULT_SITE_FLAGS.maintenance, flags.maintenance || {}),
-                customToggles: Array.isArray(flags.customToggles) ? flags.customToggles : [],
-                poll: Object.assign({}, DEFAULT_SITE_FLAGS.poll, flags.poll || {}),
-                statusMessages: Object.assign({}, DEFAULT_SITE_FLAGS.statusMessages, flags.statusMessages || {})
-            });
+            window.siteFlags = mergeSiteFlags(rows[0].value);
         } else {
             await db('site_settings', { method:'POST', body: JSON.stringify({ key:'site_flags', value: DEFAULT_SITE_FLAGS }) }).catch(()=>{});
         }
@@ -438,8 +462,16 @@ window.toggleServerLiveBanner = async function() {
     const turningOn = current.active !== true;
 
     const text = document.getElementById('server-banner-text')?.value.trim() || DEFAULT_SITE_FLAGS.serverBanner.text;
-    const minutesRaw = document.getElementById('server-banner-minutes')?.value;
-    const autoCloseMinutes = minutesRaw ? Number(minutesRaw) : null;
+    const minutesRaw = String(document.getElementById('server-banner-minutes')?.value ?? '').trim().replace(',', '.');
+    let autoCloseMinutes = null;
+    if (minutesRaw !== '') {
+        autoCloseMinutes = Number(minutesRaw);
+        // 0,1 минуты = 6 секунд: баннер включался и тут же пропадал, поэтому его «нигде не было видно»
+        if (turningOn && (!isFinite(autoCloseMinutes) || autoCloseMinutes < 1)) {
+            return notify('Автозакрытие — минимум 1 минута. Оставьте поле пустым, чтобы баннер висел, пока вы сами его не выключите', false);
+        }
+        if (!isFinite(autoCloseMinutes) || autoCloseMinutes < 1) autoCloseMinutes = null;
+    }
     const position = document.getElementById('server-banner-position')?.value === 'bottom' ? 'bottom' : 'top';
 
     const serverBanner = {
@@ -1569,8 +1601,8 @@ window.loadUsersTable = async function() {
             ? `<span style="font-size:12px;color:#64748b">🔒 Хэш</span>
                <button onclick="resetUserPassword(${u.id})" style="background:none;border:none;color:var(--cyan);cursor:pointer;font-size:11px;margin-left:6px;text-decoration:underline">Сбросить</button>`
             : `<span style="font-size:12px;color:#334155">🔒 Скрыто</span>`;
-        return `<tr>
-        <td style="padding:10px 14px;font-weight:600;color:#fff">${escHtml(u.username)}</td>
+        return `<tr data-uid="${u.id}" class="au-click" title="Нажмите, чтобы открыть профиль игрока">
+        <td style="padding:10px 14px;font-weight:600;color:#fff">${escHtml(u.username)}<span class="au-eye">👁 профиль</span></td>
         <td style="padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#94a3b8">${escHtml(u.discord_id||'—')}</td>
         <td style="padding:10px 14px;white-space:nowrap">${passwordCell}</td>
         <td style="padding:10px 14px" id="discord-check-${u.id}"><button onclick="checkUserInDiscord(${u.id})" style="background:rgba(0,245,255,0.08);border:1px solid rgba(0,245,255,0.25);color:var(--cyan);padding:4px 10px;border-radius:8px;cursor:pointer;font-size:11px">Проверить</button></td>
@@ -2827,37 +2859,33 @@ document.addEventListener('DOMContentLoaded', () => {
 window._updateCountdownInterval = null;
 function startUpdateCountdown(targetIso) {
     if (window._updateCountdownInterval) { clearInterval(window._updateCountdownInterval); window._updateCountdownInterval = null; }
-    const targetDate = new Date(targetIso || "2026-07-10T21:00:00+03:00").getTime();
     const timerElement = document.getElementById("countdown-timer");
     if (!timerElement) return;
+    // сбрасываем зелёный цвет «ОБНОВЛЕНИЕ ВЫШЛО!», который оставался после прошлого окончания таймера
+    timerElement.style.color = "";
+    timerElement.style.textShadow = "";
+    const targetDate = new Date(targetIso || "2026-07-10T21:00:00+03:00").getTime();
+    const pad = (n) => (n < 10 ? "0" + n : String(n));
 
-    const interval = setInterval(() => {
-        const now = new Date().getTime();
-        const distance = targetDate - now;
-
+    // возвращает true, когда таймер больше не нужен
+    const tick = () => {
+        if (isNaN(targetDate)) { timerElement.textContent = "—"; return true; }
+        const distance = targetDate - Date.now();
         if (distance < 0) {
-            clearInterval(interval);
-            window._updateCountdownInterval = null;
-            timerElement.innerHTML = "ОБНОВЛЕНИЕ ВЫШЛО! 🔥";
+            timerElement.textContent = "ОБНОВЛЕНИЕ ВЫШЛО! 🔥";
             timerElement.style.color = "#4ade80";
             timerElement.style.textShadow = "0 0 12px rgba(74, 222, 128, 0.5)";
-            return;
+            return true;
         }
-
-        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-        let timerText = "";
-        if (days > 0) timerText += `${days}д `;
-        
-        // Добавляем нули перед цифрами для красоты (например, 09ч 05м 02с)
-        const formatNum = (num) => num < 10 ? '0' + num : num;
-        
-        timerText += `${formatNum(hours)}ч ${formatNum(minutes)}м ${formatNum(seconds)}с`;
-
-        timerElement.innerHTML = timerText;
+        const days = Math.floor(distance / 86400000);
+        const hours = Math.floor((distance % 86400000) / 3600000);
+        const minutes = Math.floor((distance % 3600000) / 60000);
+        const seconds = Math.floor((distance % 60000) / 1000);
+        timerElement.textContent = (days > 0 ? days + "д " : "") + pad(hours) + "ч " + pad(minutes) + "м " + pad(seconds) + "с";
+        return false;
+    };
+    if (tick()) return;
+    window._updateCountdownInterval = setInterval(() => {
+        if (tick()) { clearInterval(window._updateCountdownInterval); window._updateCountdownInterval = null; }
     }, 1000);
-    window._updateCountdownInterval = interval;
 }
