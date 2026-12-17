@@ -467,6 +467,29 @@ select option,select optgroup{background:#0f172a;color:#fff}
   #cr-back{display:inline-block}
   .cm{max-width:86%}
 }
+
+/* ═══════════ МОБИЛЬНАЯ ВЕРСИЯ: страница не должна становиться шире экрана ═══════════
+   Причина «поплывшего» дизайна на телефоне: полоса вкладок профиля (прокручиваемая) и сетки с колонкой «1fr»
+   раздвигали страницу шире экрана, и Safari уменьшал всё вместе с шапкой. */
+html{overflow-x:hidden;max-width:100%}
+body{max-width:100%;overflow-x:hidden}
+img,video,canvas,svg{max-width:100%}
+.tab{overflow-x:clip}
+.pf-layout>*,.pt-hero>*,.container>*{min-width:0}
+@media (max-width:900px){
+  html body .pf-layout{grid-template-columns:minmax(0,1fr)}
+  html body .pt-hero{grid-template-columns:minmax(0,1fr)}
+  html body .pf-side,html body .pf-nav{max-width:100%;min-width:0}
+  html body .portal-grid,html body .factions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:480px){
+  html body .nav-inner{padding:0 14px}
+  html body .logo-text{font-size:20px;letter-spacing:2px;white-space:nowrap}
+  html body .update-banner-container{margin:10px 8px}
+  html body .banner-value{font-size:.95rem}
+  html body .timer-countdown{font-size:1.05rem!important}
+  html body .modal-box,html body .au-box{max-width:100%}
+}
 </style>
 </head>
 <body>
