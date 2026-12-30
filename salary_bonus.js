@@ -3,6 +3,17 @@
   st.textContent = 'html[data-theme=winter] body::after,html[data-theme=newyear] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.55;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(3px 3px at 110px 90px,#dbeafe,transparent),radial-gradient(1.5px 1.5px at 70px 160px,#fff,transparent);background-size:190px 210px;animation:snow 14s linear infinite}@keyframes snow{to{background-position:0 420px}}html[data-theme=newyear] body::before{content:"🎄 ✨ 🎁 ✨ ".repeat(1)"";position:fixed;top:0;left:0;right:0;height:5px;z-index:9999;background:repeating-linear-gradient(90deg,#ef4444 0 24px,#facc15 24px 48px,#22c55e 48px 72px)}@media(prefers-reduced-motion:reduce){body::after{animation:none!important}}';
   st.textContent = st.textContent.replace('content:"🎄 ✨ 🎁 ✨ ".repeat(1)""', 'content:""');
   document.head.appendChild(st);
+  var N = 'html[data-theme=newyear] ';
+  st.textContent += N + '{--cyan:#ffd66b;--blue:#d62839;--border:rgba(255,214,107,.3);--dark:#0b1410}' +
+    N + 'body{background:radial-gradient(circle at 15% 0,#14532d,transparent 45%),radial-gradient(circle at 85% 10%,#7f1d1d,transparent 45%),#07120d!important}' +
+    N + ':is(.nav-btn.active,.portal-nav-btn.active,.btn-primary){background:linear-gradient(135deg,#d62839,#9d1c2b)!important;color:#fff!important;box-shadow:0 0 18px rgba(255,214,107,.45)!important}' +
+    N + ':is(.portal-card,.hero-tag,.portal-nav){border-color:rgba(255,214,107,.45)!important}' +
+    N + '.logo::after{content:" 🎄"}' + N + 'h1::after{content:" ❄️"}' +
+    '#nyg{display:none;position:fixed;top:0;left:0;right:0;justify-content:space-around;pointer-events:none;z-index:10000}' + N + '#nyg{display:flex}' +
+    '#nyg i{width:9px;height:14px;margin-top:5px;border-radius:50%;background:var(--c);box-shadow:0 0 10px 3px var(--c);animation:nyb 1.4s infinite alternate}@keyframes nyb{to{opacity:.3}}';
+  var g = document.createElement('div'); g.id = 'nyg';
+  for (var n = 0; n < 30; n++) { var l = document.createElement('i'); l.style.setProperty('--c', ['#ef4444', '#facc15', '#22c55e', '#38bdf8'][n % 4]); l.style.animationDelay = (n % 4) * 0.35 + 's'; g.appendChild(l); }
+  document.body.appendChild(g);
   var box = document.createElement('div');
   box.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;max-width:290px;font-size:13px;background:#111827;color:#fff;border-radius:10px;padding:8px 12px;display:none';
   document.body.appendChild(box);
