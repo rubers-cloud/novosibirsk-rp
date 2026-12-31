@@ -7,6 +7,29 @@
     'use strict';
     var $ = function (id) { return document.getElementById(id); };
     var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var bkStyle = document.createElement('style'); bkStyle.textContent = '.bk-hero{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}@media(max-width:820px){.bk-hero{grid-template-columns:1fr}}.bk-hero>.bk-balance{background:linear-gradient(150deg,#0e7490,#1e3a8a 55%,#111827)!important;border:0!important;border-radius:28px!important;padding:30px!important;box-shadow:0 24px 60px #0008}.bk-hero .bk-amount{font-size:clamp(38px,5vw,60px)!important;color:#fff}.bk-hero .bk-lbl,.bk-hero .bk-sub,.bk-hero small{color:#cffafe!important}.bk-hero .bk-stats>div{background:#ffffff1a!important;border-radius:16px!important;border:1px solid #ffffff22}.bk-hero .bk-actions{display:grid!important;grid-template-columns:repeat(3,1fr);gap:10px}.bk-hero .bk-btn{background:#fff!important;color:#0f172a!important;border-radius:16px!important;padding:14px 8px!important}.bk-accs{margin-top:22px;background:#0006;border-radius:20px;padding:6px 16px}.bk-accs div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #ffffff1c;color:#fff}.bk-accs div:last-child{border:0}.bk-accs small{display:block;opacity:.7}.bk-accs b{font-size:18px;white-space:nowrap}.bk-card-wrap{background:#0f172acc;border:1px solid #ffffff1c;border-radius:24px;padding:14px;margin-bottom:16px}.bk-card-wrap .bk-card{margin:0 auto}.ui-acc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px;color:#cbd5e1;font-size:13px}.ui-acc b{display:block;width:100%;font-size:22px;color:#fff}.ui-main{color:#facc15;font-weight:700}.bk-tabs{background:#0f172acc;border-radius:99px;padding:6px;display:flex;flex-wrap:wrap;gap:4px;margin:20px 0}.bk-tabs button{border:0!important;border-radius:99px!important;flex:1}.bk-tabs button.on{background:#fff!important;color:#0f172a!important}.bk-tx,.bk-loan{background:#0f172acc!important;border-radius:18px!important;padding:14px 18px!important;margin-bottom:8px!important}'; document.head.appendChild(bkStyle);
+    function accountsHtml(s) {
+        if (!s.cards.length) return '';
+        var total = Number(s.account.balance);
+        var rows = s.cards.map(function (c) {
+            var v = c.is_main ? Number(s.account.balance) : Number(c.balance || 0);
+            if (!c.is_main) total += v;
+            return '<div><span>' + (c.is_main ? '★ ' : '') + esc(BANKS[c.bank] || BANKS.sber) + ' ··' + esc(String(c.number).slice(-4)) + '<small>' + (c.is_main ? 'главная' : 'дополнительная') + '</small></span><b>' + fmt(v) + '</b></div>';
+        }).join('');
+        return '<div class="bk-accs">' + rows + '<div><span>Всего на картах</span><b>' + fmt(total) + '</b></div></div>';
+    }
+    document.addEventListener('click', async function (e) {
+        var b = e.target.closest('[data-cact]');
+        if (!b || b.disabled) return;
+        var p = { cardId: Number(b.dataset.id) };
+        if (b.dataset.cact === 'cardMove') {
+            var v = prompt('Сумма с главной карты на эту (с минусом — обратно):');
+            if (!v) return;
+            p.amount = Number(v.replace(',', '.'));
+        }
+        b.disabled = true;
+        try { await api(b.dataset.cact, p); location.reload(); } catch (err) { alert(err.message); b.disabled = false; }
+    });
     var fmt = function (n) { return Number(n || 0).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; };
     var dt = function (s) { return s ? new Date(s).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'; };
     var cardNum = function (n) { return String(n).replace(/(.{4})/g, '$1 ').trim(); };
@@ -84,7 +107,7 @@
             '<div class="bk-card-num">' + cardNum(c.number) + '</div>' +
             '<div class="bk-card-bot"><span>' + esc(String(owner || '').toUpperCase()) + '</span><span>•••• ' + esc(String(c.number).slice(-4)) + '</span></div>' +
             (blocked ? '<div class="bk-card-lock">🔒 ЗАБЛОКИРОВАНА' + (c.blocked_by === 'staff' ? ' БАНКОМ' : '') + '</div>' : '') +
-            '</div><div class="ui-acc">' + (c.is_main ? '<span class="ui-main">★ Главная карта</span> · ' : '') + 'Счёт ' + esc(c.account_no || '') + (c.is_main ? '<b>сюда приходят деньги</b>' : '<b>' + fmt(c.balance || 0) + '</b>' + (blocked ? '' : '<button class="bk-mini" data-ui="cardMain" data-id="' + c.id + '">★ Сделать главной</button> <button class="bk-mini" data-ui="cardMove" data-id="' + c.id + '">⇄ Перевести</button>')) + '</div><div class="bk-card-perks">' + perks(c.tier) + '</div><div class="bk-card-btns">' + btns + '</div></div>';
+            '</div><div class="ui-acc">' + (c.is_main ? '<span class="ui-main">★ Главная карта</span> · ' : '') + 'Счёт ' + esc(c.is_main ? (c.mainIban || '') : c.account_no || '') + (c.is_main ? '<b>сюда приходят деньги</b>' : '<b>' + fmt(c.balance || 0) + '</b>' + (blocked ? '' : '<button class="bk-mini" data-cact="cardMain" data-id="' + c.id + '">★ Сделать главной</button> <button class="bk-mini" data-cact="cardMove" data-id="' + c.id + '">⇄ Перевести</button>')) + '</div><div class="bk-card-perks">' + perks(c.tier) + '</div><div class="bk-card-btns">' + btns + '</div></div>';
     }
 
     function loansHtml(s, staff) {
@@ -173,11 +196,11 @@
         $('bank-me').innerHTML =
             (toSign.length ? '<div class="bk-note bk-sign-alert">📑 Договоров на вашу подпись: <b>' + toSign.length + '</b> <button class="bk-mini go" data-act="panel" data-p="contracts">Открыть</button></div>' : '') +
             (frozen ? '<div class="bk-alert">🔒 Ваш счёт заблокирован банком' + (a.frozen_reason ? ': ' + esc(a.frozen_reason) : '') + '. Операции недоступны.</div>' : '') +
-            '<div class="bk-hero"><div class="bk-balance"><span class="bk-lbl">Баланс</span><div class="bk-amount">' + fmt(a.balance) + '</div>' +
+            '<div class="bk-hero"><div class="bk-balance"><span class="bk-lbl">Баланс главной карты</span><div class="bk-amount">' + fmt(a.balance) + '</div>' +
             '<div class="bk-sub"><span>Счёт <code>' + esc(a.iban) + '</code></span><button class="bk-mini" data-act="copy" data-v="' + esc(a.iban) + '">копировать</button></div>' +
             '<div class="bk-stats"><div><small>Долг</small><b>' + fmt(debt) + '</b></div><div><small>Зарплата</small><b>' + fmt(s.salary.amount) + '</b></div><div><small>Следующая выплата</small><b>' + dt(s.salary.next) + '</b></div></div>' +
-            '<div class="bk-actions"><button class="bk-btn" data-act="transfer">💸 Перевод</button><button class="bk-btn" data-act="loan">💳 Взять кредит</button><button class="bk-btn ghost" data-act="card-buy">💳 Заказать карту</button></div></div>' +
-            '<div class="bk-cards">' + s.cards.map(function (c) { return cardHtml(c, s.user.username, false); }).join('') + autopayHtml(s) + '</div></div>' +
+            '<div class="bk-actions"><button class="bk-btn" data-act="transfer">💸 Перевод</button><button class="bk-btn" data-act="loan">💳 Взять кредит</button><button class="bk-btn ghost" data-act="card-buy">💳 Заказать карту</button></div>' + accountsHtml(s) + '</div>' +
+            '<div class="bk-cards">' + s.cards.map(function (c) { c.mainIban = a.iban; return cardHtml(c, s.user.username, false); }).join('') + autopayHtml(s) + '</div></div>' +
             '<div class="bk-tabs">' + tabs.map(function (t) { return '<button class="' + (panel === t[0] ? 'on' : '') + '" data-act="panel" data-p="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
             '<div class="bk-panel">' + body + '</div>';
     }
