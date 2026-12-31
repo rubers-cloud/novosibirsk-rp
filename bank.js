@@ -84,7 +84,7 @@
             '<div class="bk-card-num">' + cardNum(c.number) + '</div>' +
             '<div class="bk-card-bot"><span>' + esc(String(owner || '').toUpperCase()) + '</span><span>•••• ' + esc(String(c.number).slice(-4)) + '</span></div>' +
             (blocked ? '<div class="bk-card-lock">🔒 ЗАБЛОКИРОВАНА' + (c.blocked_by === 'staff' ? ' БАНКОМ' : '') + '</div>' : '') +
-            '</div><div class="bk-card-perks">' + perks(c.tier) + '</div><div class="bk-card-btns">' + btns + '</div></div>';
+            '</div><div class="ui-acc">' + (c.is_main ? '<span class="ui-main">★ Главная карта</span> · ' : '') + 'Счёт ' + esc(c.account_no || '') + (c.is_main ? '<b>сюда приходят деньги</b>' : '<b>' + fmt(c.balance || 0) + '</b>' + (blocked ? '' : '<button class="bk-mini" data-ui="cardMain" data-id="' + c.id + '">★ Сделать главной</button> <button class="bk-mini" data-ui="cardMove" data-id="' + c.id + '">⇄ Перевести</button>')) + '</div><div class="bk-card-perks">' + perks(c.tier) + '</div><div class="bk-card-btns">' + btns + '</div></div>';
     }
 
     function loansHtml(s, staff) {
